@@ -1,4 +1,3 @@
-/* Keyframes referenced by the furnace / kiln SVG illustrations. */
 @keyframes pelletSparkle{0%,100%{opacity:0.2;r:1.5;}50%{opacity:1;r:3;}}
 @keyframes furnaceRotate{from{transform:rotate(0deg);}to{transform:rotate(360deg);}}
 @keyframes heatPulse{0%,100%{transform:scale(1);opacity:1;}50%{transform:scale(1.15);opacity:0.85;}}

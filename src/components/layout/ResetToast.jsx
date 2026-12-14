@@ -2,7 +2,6 @@ import { useEffect } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useSimStore } from '../../store/useSimStore'
 
-/** Appears after Reset; Undo restores everything for a few seconds. */
 export function ResetToast() {
   const undo = useSimStore((s) => s.undo)
   const undoReset = useSimStore((s) => s.undoReset)

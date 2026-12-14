@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useSimStore } from '../../store/useSimStore'
 
 export function Field({ label, hint, warn, children, htmlFor }) {
@@ -12,7 +13,6 @@ export function Field({ label, hint, warn, children, htmlFor }) {
 
 const decimals = (step) => (String(step).split('.')[1] || '').length
 
-// Pellets laid along a slider: spacing is even, size and height wobble a little so the row reads as a bed of pellets.
 const hash = (i) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x) }
 
 function PelletBed({ count, p, empty }) {
@@ -29,12 +29,32 @@ function PelletBed({ count, p, empty }) {
   )
 }
 
-/**
- * Pellet slider: label and live value on top, then a bed of iron-ore pellets. A glossy pellet is the
- * handle and rolls as you drag; every pellet it passes is added to the bed, and drops out when you slide back.
- * When `id` is given, a hidden input with that id mirrors the value, because the drawing routines read
- * their inputs from the DOM by id.
- */
+function ValueInput({ value, empty, onChange, min, max, step, label }) {
+  const [draft, setDraft] = useState(null)
+  const shown = draft ?? (empty ? '' : String(value))
+  const clamp = (v) => Math.min(max, Math.max(min, v))
+  const commitTyped = (t) => {
+    const v = Number(t)
+    if (t === '' || t === '.' || Number.isNaN(v)) return
+    if (v >= min && v <= max) onChange(t)
+  }
+  return (
+    <input className="slider-input mono" type="text" inputMode="decimal" autoComplete="off" placeholder="—"
+      aria-label={`${label} value`} value={shown} style={{ width: `${Math.max(3, shown.length + 1)}ch` }}
+      onFocus={(e) => e.target.select()} onPointerDown={(e) => e.stopPropagation()}
+      onChange={(e) => {
+        const t = e.target.value.replace(',', '.')
+        if (!/^\d*\.?\d*$/.test(t)) return
+        setDraft(t); commitTyped(t)
+      }}
+      onBlur={() => {
+        if (draft !== null && draft !== '' && draft !== '.' && !Number.isNaN(Number(draft))) onChange(clamp(Number(draft)).toFixed(decimals(step)))
+        setDraft(null)
+      }}
+      onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur() }} />
+  )
+}
+
 export function InlineSlider({ label, value, onChange, min, max, step, unit, unitSlot, id, hint, tip, hero, count = 22, className = '' }) {
   const empty = value === '' || value === undefined || value === null
   const n = empty ? min : Math.min(max, Math.max(min, Number(value)))
@@ -47,7 +67,7 @@ export function InlineSlider({ label, value, onChange, min, max, step, unit, uni
       <div className="pellet-head">
         <label className="field-label" htmlFor={sliderId}>{label}</label>
         <span className="slider-value mono">
-          <span key={empty ? 'empty' : value} className="slider-num">{empty ? '—' : value}</span>
+          <ValueInput value={value} empty={empty} onChange={onChange} min={min} max={max} step={step} label={label} />
           {unitSlot || (unit && <small>{unit}</small>)}
         </span>
       </div>
@@ -67,7 +87,6 @@ export function InlineSlider({ label, value, onChange, min, max, step, unit, uni
   )
 }
 
-/** A numeric stage field, bound to the store. */
 export function NumberField({ field }) {
   const { group, key, id, label, min, max, step, unit, hint, tip, hero } = field
   const value = useSimStore((s) => s.params[group][key])
@@ -101,7 +120,6 @@ export function SelectField({ field }) {
   )
 }
 
-/** Slider whose unit can be switched (the range follows the unit). */
 export function NumberUnitField({ field }) {
   const { group, key, unitKey, id, unitId, label, units, ranges, hint } = field
   const value = useSimStore((s) => s.params[group][key])

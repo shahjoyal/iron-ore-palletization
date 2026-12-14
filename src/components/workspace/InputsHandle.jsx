@@ -1,6 +1,5 @@
 import { motion } from 'framer-motion'
 
-/** Three-dot tab on the edge of the output. Hover or click to bring the inputs back. */
 export function InputsHandle({ open, onEnter, onClick }) {
   return (
     <motion.button type="button" className={`handle${open ? ' is-open' : ''}`} onPointerEnter={onEnter} onClick={onClick}

@@ -5,3 +5,7 @@ dist/
 !.env.example
 .vite/
 .vercel/
+# backend
+__pycache__/
+backend/models/backup/
+backend/train.log

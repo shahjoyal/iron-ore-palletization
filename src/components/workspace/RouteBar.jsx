@@ -9,7 +9,6 @@ const Arrow = ({ dir }) => (
   </svg>
 )
 
-/** The process route, shrunk to a heading with previous / next arrows. */
 export function RouteBar() {
   const active = useSimStore((s) => s.active)
   const params = useSimStore((s) => s.params)

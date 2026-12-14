@@ -6,7 +6,6 @@ import { useSimStore } from '../../store/useSimStore'
 const R = 54
 const CIRC = 2 * Math.PI * R
 
-/** Loading state while the simulation walks the process route. */
 export function RunCard() {
   const runStep = useSimStore((s) => s.runStep)
   const params = useSimStore((s) => s.params)

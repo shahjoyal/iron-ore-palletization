@@ -19,7 +19,6 @@ const V = {
   },
 }
 
-/** After a run: compact route + inputs on the left, full output on the right. */
 export function Results({ stage, leaving }) {
   const max = useSimStore((s) => s.panelMax)
   const toggle = useSimStore((s) => s.togglePanel)

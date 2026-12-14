@@ -1,0 +1,89 @@
+
+Grate_klin_dataset_without_OB  ->  grate
+  rows in sheet: 195
+  duplicate rows removed: 4
+  rows with no output / green-ball value at all removed: 1
+    outlier dropped: Green ball moisture = 0
+    outlier dropped: Green ball moisture = 44.42
+    outlier dropped: GCS = 0.12
+  gross outlier rows removed: 3
+  blank input left blank: SiO₂ (33 of 187 rows, 18%)
+  blank input left blank: Al₂O₃ (33 of 187 rows, 18%)
+  blank input left blank: Coal (35 of 187 rows, 19%)
+  blank input left blank: Blaine number (36 of 187 rows, 19%)
+  blank input left blank: Flux (limestone / dolomite) (5 of 187 rows, 3%)
+  blank input left blank: Mix material moisture (110 of 187 rows, 59%)
+  blank input left blank: TG CCS (102 of 187 rows, 55%)
+  mean Cold crushing strength: sheet 206.844 -> kept rows 206.876 (186 values)
+  mean Tumbler index: sheet 95.028 -> kept rows 95.024 (187 values)
+  mean Abrasion index: sheet 3.263 -> kept rows 3.271 (187 values)
+  mean Fe content (output): sheet 61.510 -> kept rows 61.513 (187 values)
+  mean Porosity: sheet 25.440 -> kept rows 25.441 (187 values)
+  mean Fines (<5 mm): sheet 1.678 -> kept rows 1.679 (168 values)
+  rows kept: 187
+  written: data/grate_kiln_data.csv
+
+Grate_klin_dataset_with_OB  ->  grate_ob
+  rows in sheet: 127
+  duplicate rows removed: 10
+  rows with no output / green-ball value at all removed: 1
+  rows with no OB value removed: 0
+  gross outlier rows removed: 0
+  blank input left blank: Fe (1 of 116 rows, 1%)
+  blank input left blank: SiO₂ (29 of 116 rows, 25%)
+  blank input left blank: Al₂O₃ (29 of 116 rows, 25%)
+  blank input left blank: Coal (29 of 116 rows, 25%)
+  blank input left blank: Blaine number (29 of 116 rows, 25%)
+  blank input left blank: Bentonite dosage (22 of 116 rows, 19%)
+  blank input left blank: Flux (limestone / dolomite) (23 of 116 rows, 20%)
+  blank input left blank: Mix material moisture (91 of 116 rows, 78%)
+  blank input left blank: TG CCS (46 of 116 rows, 40%)
+  mean Cold crushing strength: sheet 202.158 -> kept rows 202.158 (116 values)
+  mean Tumbler index: sheet 94.869 -> kept rows 94.869 (112 values)
+  mean Abrasion index: sheet 2.970 -> kept rows 2.970 (112 values)
+  mean Fe content (output): sheet 62.260 -> kept rows 62.260 (116 values)
+  mean Porosity: sheet 24.171 -> kept rows 24.171 (116 values)
+  mean Fines (<5 mm): sheet 2.350 -> kept rows 2.350 (100 values)
+  rows kept: 116
+  written: data/grate_ob_data.csv
+
+TG_Dataset_without_OB  ->  normal
+  rows in sheet: 108
+  duplicate rows removed: 0
+  rows with no output / green-ball value at all removed: 0
+  gross outlier rows removed: 0
+  blank input left blank: SiO₂ (5 of 108 rows, 5%)
+  blank input left blank: Al₂O₃ (52 of 108 rows, 48%)
+  blank input left blank: Coal (22 of 108 rows, 20%)
+  blank input left blank: Blaine number (6 of 108 rows, 6%)
+  blank input left blank: Flux (limestone / dolomite) (5 of 108 rows, 5%)
+  blank input left blank: Mix material moisture (27 of 108 rows, 25%)
+  mean Cold crushing strength: sheet 205.355 -> kept rows 205.355 (108 values)
+  mean Tumbler index: sheet 93.038 -> kept rows 93.038 (103 values)
+  mean Abrasion index: sheet 5.170 -> kept rows 5.170 (103 values)
+  mean Fe content (output): sheet 62.240 -> kept rows 62.240 (108 values)
+  mean Cracked pellets: sheet 10.468 -> kept rows 10.468 (103 values)
+  mean Porosity: sheet 23.668 -> kept rows 23.668 (95 values)
+  rows kept: 108
+  written: data/normal_pellet_data.csv
+
+TG_Dataset_with_OB  ->  normal_ob
+  rows in sheet: 120
+  duplicate rows removed: 1
+  rows with no output / green-ball value at all removed: 0
+  rows with no OB value removed: 2
+  gross outlier rows removed: 0
+  blank input left blank: SiO₂ (16 of 117 rows, 14%)
+  blank input left blank: Al₂O₃ (56 of 117 rows, 48%)
+  blank input left blank: Coal (17 of 117 rows, 15%)
+  blank input left blank: Blaine number (15 of 117 rows, 13%)
+  blank input left blank: Flux (limestone / dolomite) (15 of 117 rows, 13%)
+  blank input left blank: Mix material moisture (34 of 117 rows, 29%)
+  mean Cold crushing strength: sheet 205.186 -> kept rows 204.467 (117 values)
+  mean Tumbler index: sheet 93.153 -> kept rows 93.163 (102 values)
+  mean Abrasion index: sheet 5.049 -> kept rows 5.033 (102 values)
+  mean Fe content (output): sheet 62.329 -> kept rows 62.376 (117 values)
+  mean Cracked pellets: sheet 10.146 -> kept rows 10.146 (111 values)
+  mean Porosity: sheet 23.982 -> kept rows 23.948 (109 values)
+  rows kept: 117
+  written: data/normal_ob_data.csv

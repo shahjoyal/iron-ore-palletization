@@ -2,13 +2,8 @@ import { useEffect, useRef } from 'react'
 import { useSimStore } from '../store/useSimStore'
 import { onTouch } from '../lib/bus'
 
-/** The drawing routines read saved values through this live view of the store. */
 const liveParams = new Proxy({}, { get: (_, key) => useSimStore.getState().params[key] })
 
-/**
- * Mounts a canvas scene, drives it with requestAnimationFrame and forwards
- * input edits / saves to it. Returns the canvas ref and the scene instance ref.
- */
 export function useScene(factory) {
   const canvasRef = useRef(null)
   const sceneRef = useRef(null)

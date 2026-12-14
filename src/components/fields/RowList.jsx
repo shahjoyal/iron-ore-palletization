@@ -17,11 +17,10 @@ function RemoveButton({ onClick, label }) {
   )
 }
 
-const FLUX_OPTIONS = ['Limestone', 'Dolomite'] // 'Pyroxenite' paused
+const FLUX_OPTIONS = ['Limestone', 'Dolomite']
 let rowId = 0
 const newRow = (row) => ({ ...row, _id: `r${++rowId}-${Date.now().toString(36)}` })
 
-/** Flux / additive rows (type + percentage). Used by Feed and Mixing. */
 export function FluxList({ group }) {
   const rows = useSimStore((s) => s.params[group].fluxes)
   const patchGroup = useSimStore((s) => s.patchGroup)
@@ -41,21 +40,20 @@ export function FluxList({ group }) {
                       placeholder="Select flux" onChange={(v) => update(i, { type: v })} />
                     <RemoveButton label="Remove flux" onClick={() => set(rows.filter((_, j) => j !== i))} />
                   </div>
-                  <InlineSlider label="Share" min={0} max={100} step={0.1} unit="%" value={row.pct ?? ''} onChange={(v) => update(i, { pct: v })} />
+                  <InlineSlider label="Quantity" min={0} max={100} step={0.1} unit="Kg/T" value={row.qty ?? ''} onChange={(v) => update(i, { qty: v })} />
                 </div>
               </motion.div>
             )
           })}
         </AnimatePresence>
-        <button type="button" className="btn-add" onClick={() => set([...rows, newRow({ type: '', pct: '' })])}>
-          Add flux or additive
+        <button type="button" className="btn-add" onClick={() => set([...rows, newRow({ type: '', qty: '' })])}>
+          Add flux
         </button>
       </div>
     </Field>
   )
 }
 
-// qty = slider maximum, gcv = [min, max] in kcal/kg; chosen to cover typical plant values.
 const FUELS = [
   { value: 'Anthracite Coal', label: 'Anthracite coal', unit: 'kg/T', qty: 60, gcv: [5000, 8000] },
   { value: 'Fuel FO', label: 'Fuel oil (FO)', unit: 'litre/t', qty: 40, gcv: [9000, 11000] },
@@ -63,7 +61,6 @@ const FUELS = [
 ]
 const FUEL_DEFAULT = { unit: 'unit', qty: 100, gcv: [0, 11000] }
 
-/** Fuel / reductant rows (type, quantity, GCV). */
 export function FuelList() {
   const rows = useSimStore((s) => s.params.feed.fuels)
   const patchGroup = useSimStore((s) => s.patchGroup)

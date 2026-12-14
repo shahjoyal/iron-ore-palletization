@@ -83,7 +83,7 @@ export function OutputCard({ onEdit }) {
   const run = useSimStore((s) => s.runSimulation)
   if (!results) return null
   return (
-    <Card animateIn={false} className="card-output" title="Finished pellets"
+    <Card animateIn={false} className="card-output" title="Finished Pellets"
       meta={<span className="chip ok">Simulation complete</span>}
       footer={
         <div className="actions">

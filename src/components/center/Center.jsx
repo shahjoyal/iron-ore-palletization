@@ -8,7 +8,6 @@ import { useSimStore } from '../../store/useSimStore'
 
 const ease = [0.22, 1, 0.36, 1]
 
-/** Each phase enters and leaves differently, so the hand-off reads as one motion. */
 const PHASE = {
   inputs: {
     initial: { opacity: 0, y: 18, scale: 0.985 },
@@ -38,8 +37,6 @@ export function Center({ stage }) {
   const later = (fn, ms) => { clearTimeout(timer.current); timer.current = setTimeout(fn, ms) }
   const closeAll = () => { clearTimeout(timer.current); setHover(false); setDrawer(false) }
 
-  // Hover reveals the inputs after a short intent delay and hides them on leave;
-  // a click pins them open until the handle is clicked again, Esc, or "Hide inputs".
   const onHandleEnter = () => later(() => setHover(true), 110)
   const onHandleClick = () => {
     clearTimeout(timer.current)
@@ -54,7 +51,7 @@ export function Center({ stage }) {
     const key = (e) => e.key === 'Escape' && closeAll()
     window.addEventListener('keydown', key)
     return () => window.removeEventListener('keydown', key)
-  }, [open]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [open])
 
   useEffect(() => { if (phase !== 'results') setHover(false) }, [phase])
 

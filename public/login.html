@@ -25,7 +25,6 @@ body{
   overflow:hidden;
 }
 
-/* ── LEFT PANEL ── */
 .login-visual{
   flex:1;position:relative;overflow:hidden;
   display:flex;align-items:center;justify-content:center;
@@ -39,7 +38,6 @@ body{
 .vis-canvas{position:absolute;inset:0;pointer-events:none;}
 .vis-content{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;padding:2rem;}
 
-/* Brand Card */
 .brand-card{
   background:rgba(253,248,240,0.06);
   border:1px solid rgba(200,145,42,0.25);
@@ -60,11 +58,9 @@ body{
 .strip-step{flex:1;padding:5px 3px;text-align:center;font-family:'JetBrains Mono';font-size:0.48rem;letter-spacing:0.5px;color:rgba(255,255,255,0.3);background:rgba(255,255,255,0.04);border:1px solid rgba(200,145,42,0.1);border-radius:1px;transition:all 0.5s;white-space:nowrap;overflow:hidden;}
 .strip-step.active{background:rgba(200,145,42,0.2);border-color:var(--gold);color:var(--gold);}
 
-/* Float diagrams */
 .float-diagram{position:absolute;opacity:0;animation:floatDiagram var(--dur) ease-in-out infinite;animation-delay:var(--del);pointer-events:none;}
 @keyframes floatDiagram{0%{opacity:0;transform:translate(0,20px) scale(0.9);}20%{opacity:var(--maxop,0.3);}80%{opacity:var(--maxop,0.3);}100%{opacity:0;transform:translate(var(--tx,0),var(--ty,-40px)) scale(1.05);}}
 
-/* ── RIGHT PANEL ── */
 .login-form-panel{
   width:440px;flex-shrink:0;
   background:var(--cream);
@@ -77,7 +73,6 @@ body{
 .form-back{position:absolute;top:1.25rem;left:1.75rem;font-size:0.78rem;color:var(--text-dim);text-decoration:none;display:flex;align-items:center;gap:6px;transition:color 0.3s;}
 .form-back:hover{color:var(--gold);}
 
-/* Logo on form panel (mobile only — hidden on desktop) */
 .form-logo{display:none;align-items:center;gap:10px;margin-bottom:2rem;text-decoration:none;}
 .form-logo img{height:36px;width:auto;object-fit:contain;}
 .form-logo-text .fl1{font-family:'Cormorant Garamond',serif;font-size:1.05rem;font-weight:700;color:var(--navy);}
@@ -122,7 +117,6 @@ body{
 
 .err-msg{font-size:0.78rem;color:#c0392b;margin-top:0.5rem;display:none;}
 
-/* Success overlay */
 .success-overlay{position:fixed;inset:0;background:var(--cream);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:999;opacity:0;pointer-events:none;transition:opacity 0.5s;}
 .success-overlay.show{opacity:1;pointer-events:all;}
 .success-icon{font-size:3rem;margin-bottom:1rem;animation:successBounce 0.6s ease;}
@@ -130,9 +124,6 @@ body{
 .success-text{font-family:'Cormorant Garamond',serif;font-size:1.8rem;font-weight:700;color:var(--navy);}
 .success-sub{font-size:0.88rem;color:var(--text-dim);margin-top:0.5rem;}
 
-/* ════════════════════════════
-   MOBILE RESPONSIVE
-════════════════════════════ */
 @media(max-width:800px){
   body{flex-direction:column;overflow:auto;}
   .login-visual{display:none;}
@@ -156,7 +147,6 @@ body{
 </head>
 <body>
 
-<!-- ══ LEFT: VISUAL PANEL ══ -->
 <div class="login-visual">
   <canvas class="vis-canvas" id="visCanvas"></canvas>
 
@@ -203,7 +193,6 @@ body{
   </div>
 </div>
 
-<!-- ══ RIGHT: FORM PANEL ══ -->
 <div class="login-form-panel">
   <a href="home.html" class="form-back">← Back to Home</a>
 
@@ -245,7 +234,6 @@ body{
   </div>
 </div>
 
-<!-- Success Overlay -->
 <div class="success-overlay" id="successOverlay">
   <div class="success-icon">✅</div>
   <div class="success-text">Authenticated</div>
@@ -253,7 +241,6 @@ body{
 </div>
 
 <script>
-// Already signed in this session: go straight to the simulator.
 try{ if(sessionStorage.getItem('abhitech_auth')) location.replace('index.html'); }catch(e){}
 const vc=document.getElementById('visCanvas');
 if(vc){

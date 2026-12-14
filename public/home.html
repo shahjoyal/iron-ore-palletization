@@ -31,7 +31,6 @@ body::after{
   opacity:0.6;
 }
 
-/* ── NAVBAR ── */
 nav{
   position:fixed;top:0;left:0;right:0;z-index:200;
   display:flex;align-items:center;justify-content:space-between;
@@ -56,14 +55,12 @@ nav{
 .nav-cta{background:var(--navy);color:#fff;border:none;padding:10px 22px;font-family:'DM Sans';font-size:0.85rem;font-weight:500;letter-spacing:0.5px;cursor:pointer;border-radius:2px;transition:all 0.3s;white-space:nowrap;}
 .nav-cta:hover{background:var(--gold);transform:translateY(-1px);box-shadow:0 4px 16px rgba(200,145,42,0.4);}
 
-/* Hamburger */
 .nav-hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;padding:4px;background:none;border:none;}
 .nav-hamburger span{display:block;width:22px;height:2px;background:var(--navy);border-radius:2px;transition:all 0.3s;}
 .nav-hamburger.open span:nth-child(1){transform:translateY(7px) rotate(45deg);}
 .nav-hamburger.open span:nth-child(2){opacity:0;}
 .nav-hamburger.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg);}
 
-/* Mobile menu */
 .mobile-menu{
   display:none;position:fixed;top:70px;left:0;right:0;z-index:190;
   background:rgba(253,248,240,0.98);backdrop-filter:blur(20px);
@@ -78,7 +75,6 @@ nav{
 .mobile-menu .mobile-cta{margin-top:1rem;background:var(--navy);color:#fff;text-align:center;padding:13px;border-radius:2px;font-weight:600;}
 .mobile-menu .mobile-cta:hover{background:var(--gold);}
 
-/* ── HERO ── */
 .hero{
   min-height:100vh;
   display:flex;align-items:center;
@@ -115,20 +111,17 @@ nav{
 .hero-visual{position:absolute;right:0;top:0;bottom:0;width:48%;z-index:1;display:flex;align-items:center;justify-content:center;overflow:hidden;}
 .hero-visual-inner{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center;}
 
-/* ── STATS BAR ── */
 .stats-bar{background:var(--navy);padding:2rem clamp(2.5rem,5vw,7rem);display:flex;justify-content:center;flex-wrap:wrap;gap:0;position:relative;z-index:2;}
 .stat-item{flex:1;min-width:130px;max-width:260px;text-align:center;padding:0.75rem 1rem;border-right:1px solid rgba(255,255,255,0.1);}
 .stat-item:last-child{border-right:none;}
 .stat-num{font-family:'Cormorant Garamond',serif;font-size:clamp(1.8rem,2.4vw,2.8rem);font-weight:700;color:var(--gold-light);display:block;line-height:1;}
 .stat-label{font-size:clamp(0.66rem,0.72vw,0.76rem);letter-spacing:1px;color:rgba(255,255,255,0.5);text-transform:uppercase;margin-top:4px;}
 
-/* ── SECTION COMMON ── */
 section{position:relative;z-index:2;}
 .section-label{font-family:'JetBrains Mono';font-size:clamp(0.62rem,0.72vw,0.76rem);letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-bottom:0.75rem;}
 .section-title{font-family:'Cormorant Garamond',serif;font-size:clamp(2rem,3.2vw,3.5rem);font-weight:700;color:var(--navy);line-height:1.1;}
 .section-sub{font-size:clamp(0.9rem,1vw,1.08rem);color:var(--text-mid);line-height:1.8;max-width:620px;margin-top:1rem;}
 
-/* ── OB SECTION ── */
 .ob-section{padding:5rem clamp(2.5rem,5vw,7rem);background:var(--cream);}
 .ob-grid{display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center;max-width:1400px;margin:0 auto;}
 .ob-visual{position:relative;display:flex;align-items:center;justify-content:center;}
@@ -147,7 +140,6 @@ section{position:relative;z-index:2;}
 .ob-feat-text h4{font-family:'Cormorant Garamond',serif;font-size:clamp(1rem,1.1vw,1.2rem);font-weight:700;color:var(--navy);margin-bottom:3px;}
 .ob-feat-text p{font-size:clamp(0.8rem,0.88vw,0.95rem);color:var(--text-mid);line-height:1.6;}
 
-/* ── PROCESS ── */
 .process-section{padding:5rem clamp(2.5rem,5vw,7rem);background:linear-gradient(180deg,var(--cream2),var(--cream));}
 .process-inner{max-width:1400px;margin:0 auto;}
 .process-header{text-align:center;margin-bottom:3.5rem;}
@@ -166,7 +158,6 @@ section{position:relative;z-index:2;}
 .step-center{width:48px;height:48px;flex-shrink:0;background:var(--cream);border:2px solid var(--gold);border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-size:1rem;font-weight:700;color:var(--gold);box-shadow:0 0 0 6px var(--cream);position:relative;z-index:1;}
 .step-spacer{flex:1;}
 
-/* ── PARAMS SECTION ── */
 .params-section{padding:5rem clamp(2.5rem,5vw,7rem);background:var(--navy2);}
 .params-inner{max-width:1400px;margin:0 auto;}
 .params-header{text-align:center;margin-bottom:3.5rem;}
@@ -183,7 +174,6 @@ section{position:relative;z-index:2;}
 .param-desc{font-size:clamp(0.78rem,0.88vw,0.94rem);color:rgba(255,255,255,0.5);line-height:1.7;}
 .param-range{margin-top:0.8rem;font-family:'JetBrains Mono';font-size:clamp(0.64rem,0.7vw,0.74rem);color:var(--gold);letter-spacing:1px;padding:4px 10px;background:rgba(200,145,42,0.1);display:inline-block;border-radius:2px;}
 
-/* ── FEATURES ── */
 .features-section{padding:5rem clamp(2.5rem,5vw,7rem);background:var(--cream);}
 .features-inner{max-width:1400px;margin:0 auto;}
 .features-header{text-align:center;margin-bottom:3.5rem;}
@@ -195,7 +185,6 @@ section{position:relative;z-index:2;}
 .feat-title{font-family:'Cormorant Garamond',serif;font-size:clamp(1.05rem,1.15vw,1.25rem);font-weight:700;color:var(--navy);margin-bottom:0.5rem;}
 .feat-desc{font-size:clamp(0.8rem,0.88vw,0.94rem);color:var(--text-mid);line-height:1.7;}
 
-/* ── FOOTER ── */
 footer{background:var(--navy2);border-top:2px solid var(--gold);}
 .footer-top{padding:3.5rem clamp(2.5rem,5vw,7rem) 2.5rem;display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:2.5rem;max-width:1400px;margin:0 auto;}
 .footer-brand .fb-logo{font-family:'Cormorant Garamond',serif;font-size:1.4rem;font-weight:700;color:#fff;display:flex;align-items:center;gap:10px;margin-bottom:0.8rem;}
@@ -215,16 +204,12 @@ footer{background:var(--navy2);border-top:2px solid var(--gold);}
 .social-btn{width:32px;height:32px;border:1px solid rgba(255,255,255,0.15);border-radius:2px;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,0.4);text-decoration:none;font-size:0.78rem;transition:all 0.3s;}
 .social-btn:hover{border-color:var(--gold);color:var(--gold-light);}
 
-/* ── ANIMATIONS ── */
 @keyframes fadeUp{from{opacity:0;transform:translateY(24px);}to{opacity:1;transform:translateY(0);}}
 @keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
 .reveal{opacity:0;transform:translateY(30px);transition:all 0.7s ease;}
 .reveal.visible{opacity:1;transform:translateY(0);}
 .gold-divider{height:1px;background:linear-gradient(to right,transparent,var(--gold),var(--blue),var(--gold),transparent);margin:0;}
 
-/* ════════════════════════════
-   MOBILE RESPONSIVE
-════════════════════════════ */
 @media(max-width:900px){
   nav{padding:0 1.5rem;}
   .nav-links,.nav-cta{display:none;}
@@ -298,7 +283,6 @@ footer{background:var(--navy2);border-top:2px solid var(--gold);}
 </head>
 <body>
 
-<!-- ══ NAVBAR ══ -->
 <nav>
   <a href="home.html" class="nav-logo">
     <img src="abhitech-logo.png" alt="Abhitech Energycon">
@@ -320,7 +304,6 @@ footer{background:var(--navy2);border-top:2px solid var(--gold);}
   </button>
 </nav>
 
-<!-- Mobile Menu -->
 <div class="mobile-menu" id="mobileMenu">
   <a href="home.html" onclick="closeMenu()">Home</a>
   <a href="#process" onclick="closeMenu()">Process</a>
@@ -330,7 +313,6 @@ footer{background:var(--navy2);border-top:2px solid var(--gold);}
   <a href="login.html" class="mobile-cta" onclick="closeMenu()">Launch Portal →</a>
 </div>
 
-<!-- ══ HERO ══ -->
 <section class="hero">
   <canvas class="hero-bg-canvas" id="heroCanvas"></canvas>
   <div class="hero-content">
@@ -355,7 +337,6 @@ footer{background:var(--navy2);border-top:2px solid var(--gold);}
   </div>
 </section>
 
-<!-- ══ STATS ══ -->
 <div class="stats-bar">
   <div class="stat-item"><span class="stat-num">1350°C</span><div class="stat-label">Peak Induration Temp</div></div>
   <div class="stat-item"><span class="stat-num">12–16mm</span><div class="stat-label">Optimal Pellet Size</div></div>
@@ -364,7 +345,6 @@ footer{background:var(--navy2);border-top:2px solid var(--gold);}
   <div class="stat-item"><span class="stat-num">1800–2400</span><div class="stat-label">Blain No. cm²/g</div></div>
 </div>
 
-<!-- ══ OB PRODUCT ══ -->
 <section class="ob-section" id="ob-product">
   <div class="ob-grid">
     <div class="ob-visual reveal">
@@ -394,7 +374,6 @@ footer{background:var(--navy2);border-top:2px solid var(--gold);}
 
 <div class="gold-divider"></div>
 
-<!-- ══ PROCESS FLOW ══ -->
 <section class="process-section" id="process">
   <div class="process-inner">
     <div class="process-header reveal">
@@ -431,7 +410,6 @@ footer{background:var(--navy2);border-top:2px solid var(--gold);}
   </div>
 </section>
 
-<!-- ══ PARAMETERS ══ -->
 <section class="params-section">
   <div class="params-inner">
     <div class="params-header reveal">
@@ -450,7 +428,6 @@ footer{background:var(--navy2);border-top:2px solid var(--gold);}
   </div>
 </section>
 
-<!-- ══ FEATURES ══ -->
 <section class="features-section" id="features">
   <div class="features-inner">
     <div class="features-header reveal">
@@ -471,7 +448,6 @@ footer{background:var(--navy2);border-top:2px solid var(--gold);}
 
 <div class="gold-divider"></div>
 
-<!-- ══ FOOTER ══ -->
 <footer id="contact">
   <div class="footer-top">
     <div class="footer-brand">

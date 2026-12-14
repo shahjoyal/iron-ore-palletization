@@ -1,4 +1,3 @@
-/* Plant list with the induration technology each plant runs. */
 export const PLANT_TECH = {
   "JSW - Jharsugda": "straight_grate",
   "Chaliyama Steel - Chaibasa": "straight_grate",

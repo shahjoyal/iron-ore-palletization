@@ -5,7 +5,6 @@ import { InputCard } from '../cards/InputCard'
 import { Sidebar } from '../layout/Sidebar'
 import { enter, leave } from './motion'
 
-/** Each column glides in from its own side; on exit the right-hand column leaves first. */
 const V = {
   root: {
     hidden: {},
@@ -29,7 +28,6 @@ const V = {
   },
 }
 
-/** Input workspace: process route (left), input card (middle), drawing and footage (right). */
 export function Studio({ stage, mode, leaving }) {
   return (
     <motion.div className="studio" variants={V.root} initial="hidden" animate={leaving ? 'exit' : 'show'} style={leaving ? { pointerEvents: 'none' } : undefined}>

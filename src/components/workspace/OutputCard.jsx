@@ -21,31 +21,25 @@ function CountUp({ value, decimals = 1, delay = 0.35 }) {
   return <span ref={ref}>{(0).toFixed(decimals)}</span>
 }
 
+function Accuracy({ x }) {
+  if (x.rmse === undefined) return null
+  return (
+    <span className="acc" title={`Cross-validated R² ${x.r2}. Typical error ${x.rmse} ${x.unit}.`}>
+      <i className={`conf conf-${x.confidence}`} />
+      <span>± {Number(x.rmse).toFixed(x.decimals + (x.decimals === 0 ? 1 : 0))} typical error</span>
+      {x.confidence === 'low' && <b className="chip check">Low confidence</b>}
+    </span>
+  )
+}
+
 function Kpi({ k, i }) {
   return (
     <motion.div className="kpi" {...rise(i)}>
       <span className="kpi-label">{k.label}</span>
       <div className="kpi-value mono"><CountUp value={k.value} decimals={k.decimals} /><small>{k.unit}</small></div>
       <span className="kpi-target">{k.target}</span>
+      <Accuracy x={k} />
     </motion.div>
-  )
-}
-
-function SizeBars({ sizes }) {
-  const top = Math.max(...sizes.map((s) => s.value))
-  return (
-    <div className="bars">
-      {sizes.map((s, i) => (
-        <div className="bar-row" key={s.label}>
-          <span className="bar-label">{s.label}</span>
-          <div className="bar-track">
-            <motion.i initial={{ width: 0 }} animate={{ width: `${(s.value / top) * 100}%` }}
-              transition={{ duration: 0.9, ease, delay: 0.6 + i * 0.1 }} />
-          </div>
-          <span className="bar-val mono"><CountUp value={s.value} decimals={1} delay={0.6 + i * 0.1} />%</span>
-        </div>
-      ))}
-    </div>
   )
 }
 
@@ -56,13 +50,14 @@ function Gauge({ g, i }) {
     <motion.div className="gauge" {...rise(i)}>
       <div className="gauge-head">
         <span>{g.label}</span>
-        <span className={`chip ${ok ? 'ok' : 'check'}`}>{ok ? 'On target' : 'Check'}</span>
+        <span className={`chip ${ok ? 'ok' : 'check'}`}>{ok ? 'Typical' : 'Unusual'}</span>
       </div>
       <div className="gauge-track">
         <i className="gauge-band" style={{ left: pos(g.from), width: `calc(${pos(g.to)} - ${pos(g.from)})` }} />
         <motion.b className="gauge-mark" initial={{ left: '0%', opacity: 0 }} animate={{ left: pos(g.value), opacity: 1 }}
           transition={{ duration: 1.1, ease, delay: 0.8 + i * 0.12 }} />
       </div>
+      <Accuracy x={g} />
       <div className="gauge-foot mono">
         <span>{g.min}</span>
         <strong><CountUp value={g.value} decimals={g.decimals} delay={0.8 + i * 0.12} /> {g.unit}</strong>
@@ -72,10 +67,7 @@ function Gauge({ g, i }) {
   )
 }
 
-const SUMMARY = [
-  ['size', 'Pellet size'], ['binder', 'OB / binder'], ['yield', 'Yield est.'],
-  ['basicity', 'Basicity'], ['temp', 'Induration'], ['moisture', 'Moisture'],
-]
+const MID_SOURCE = { model: 'Model predicted', manual: 'Entered by hand' }
 
 export function OutputCard() {
   const results = useSimStore((s) => s.results)
@@ -85,7 +77,7 @@ export function OutputCard() {
   const stale = useSimStore((s) => s.stale)
   if (!results) return null
   return (
-    <Card className="card-output" title="Finished pellets"
+    <Card className="card-output" title="Finished Pellets"
       meta={stale ? <span className="chip check">Inputs changed. Run again to update</span> : <span className="chip ok">Simulation complete</span>}
       footer={
         <div className="actions">
@@ -101,31 +93,37 @@ export function OutputCard() {
           <div className="kpi-row">{results.kpis.map((k, i) => <Kpi key={k.key} k={k} i={i} />)}</div>
         </section>
 
-        <div className="out-duo">
-          <section className="out-section">
-            <h3 className="form-section-title">Size distribution</h3>
-            <SizeBars sizes={results.sizes} />
-          </section>
+        <section className="out-section">
+          <h3 className="form-section-title">Quality indices</h3>
+          <div className="gauge-grid">{results.gauges.map((g, i) => <Gauge key={g.key} g={g} i={i} />)}</div>
+        </section>
 
-          <section className="out-section">
-            <h3 className="form-section-title">Quality indices</h3>
-            <div className="gauge-grid">{results.gauges.map((g, i) => <Gauge key={g.key} g={g} i={i} />)}</div>
-          </section>
-        </div>
+        <section className="out-section">
+          <h3 className="form-section-title">Green-ball properties (stage 1)</h3>
+          <div className="sum-grid">
+            {results.mids.map((m, i) => (
+              <motion.div key={m.key} className="sum-tile" {...rise(i * 0.4)}>
+                <span>{m.label}</span>
+                <strong className="mono">{Number(m.value).toFixed(m.decimals)} <small>{m.unit}</small></strong>
+                <span className={`sum-src${m.source === 'manual' ? ' is-manual' : ''}`}>{MID_SOURCE[m.source]}</span>
+              </motion.div>
+            ))}
+          </div>
+        </section>
 
-        {summary && (
-          <section className="out-section">
-            <h3 className="form-section-title">Process summary</h3>
-            <div className="sum-grid">
-              {SUMMARY.map(([key, label], i) => (
-                <motion.div key={key} className="sum-tile" {...rise(i * 0.4)}>
-                  <span>{label}</span>
-                  <strong className={`mono${key === 'binder' ? (summary.binderOk ? ' good' : ' warn') : ''}`}>{summary[key]}</strong>
-                </motion.div>
-              ))}
-            </div>
-          </section>
+        {results.warnings.length > 0 && (
+          <p className="out-note is-warn">
+            Some values are outside the range this model was trained on, where it cannot be fully trusted: {results.warnings.map((w) => `${w.label} ${w.value} (trained on ${w.min} – ${w.max})`).join('; ')}.
+          </p>
         )}
+        {results.lowConfidence.length > 0 && (
+          <p className="out-note">
+            Low confidence: {results.lowConfidence.join(', ')}. The training data shows little link between these and the inputs, so the model returns close to the average. Read them as indicative only.
+          </p>
+        )}
+        <p className="out-note">
+          Predictions come from the trained {results.tech?.startsWith('grate') ? 'grate kiln' : 'induration furnace'} model. "Typical" is the 10th – 90th percentile of its training data; the ± figure is the model's cross-validated error.
+        </p>
 
         </div>
       </div>

@@ -1,7 +1,6 @@
 import { motion } from 'framer-motion'
 import { useId } from 'react'
 
-/** Segmented toggle with a sliding highlight. */
 export function Segmented({ value, onChange, options }) {
   const uid = useId()
   return (

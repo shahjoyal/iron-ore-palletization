@@ -16,7 +16,6 @@ const Stat = ({ label, id }) => (
   <div className="stat"><span className="stat-label">{label}</span><span className="stat-val mono" id={id}>—</span></div>
 )
 
-/** Footer readouts the drawing routines write into by element id. */
 function Footer({ id }) {
   switch (id) {
     case 'feed': return <Meter label="Feed rate" id="feedMeterFill" />
@@ -30,7 +29,6 @@ function Footer({ id }) {
         <div className="stat-row">
           <Stat label="Moisture" id="gbStatMoist" /><Stat label="Drop no." id="gbStatDrop" />
           <Stat label="GCS" id="gbStatGcs" />
-          {/* <Stat label="Recycle" id="gbStatSize" />  paused with the screening inputs */}
         </div>
       )
     case 'cool':

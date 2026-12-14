@@ -16,7 +16,6 @@ body {
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
 }
-/* Slow brass embers drifting behind the app: one ambient layer, nothing else moves on its own */
 body::before {
   content: ''; position: fixed; inset: -10%; z-index: 0; pointer-events: none;
   background:

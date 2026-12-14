@@ -1,4 +1,3 @@
-/** Small line icons for each process stage, drawn on a 24px grid. */
 const PATHS = {
   feed: <><path d="M4 5h16l-5.5 7v6l-5 2v-8z" /><circle cx="8" cy="3" r="0.6" /><circle cx="12" cy="2.5" r="0.6" /><circle cx="16" cy="3" r="0.6" /></>,
   grind: <><circle cx="12" cy="12" r="8.5" /><circle cx="9" cy="13" r="1.8" /><circle cx="14.5" cy="9.5" r="1.4" /><circle cx="14.5" cy="15" r="1.1" /></>,

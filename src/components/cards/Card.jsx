@@ -1,4 +1,3 @@
-/** Shared frame: header strip, flexible body, optional footer. */
 export function Card({ className = '', title, meta, children, footer }) {
   return (
     <section className={`card ${className}`}>

@@ -2,30 +2,14 @@ import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { STAGES, STAGE_BY_ID, initialParams } from '../data/stages'
 import { PLANT_TECH } from '../data/plants'
-import { makeResults } from '../data/results'
+import { buildResults } from '../data/results'
+import { buildInputs, missingInputs, techOf, modelKeyOf, MID_FIELD, MID_DECIMALS } from '../data/modelMap'
+import { api } from '../lib/api'
+import { emitTouch } from '../lib/bus'
 
 const ids = STAGES.map((s) => s.id)
 export const STEP_MS = 480
-let runToken = 0 // lets Reset cancel a run that is still in flight
-
-/** Summary figures, computed with the same rules as the original simulator. */
-function summarise(p) {
-  const hasOb = !!p.mix.binder && p.mix.binder.includes('OB')
-  const hasFlux = p.mix.fluxes.some((f) => f.type)
-  const moist = Number(p.filter.cakeMoisture)
-  const grate = p.indu.mode === 'grate'
-  const temp = grate ? (p.indu.mcTemp ? `${p.indu.mcTemp}°C MC` : '—') : (p.indu.btt ? `${p.indu.btt}°C BTT` : '—')
-  const pick = (base) => base + Math.floor(Math.random() * 8)
-  return {
-    size: moist > 10.5 ? '14–18 mm' : '10–16 mm',
-    binder: hasOb ? (p.mix.dosageValue ? `${p.mix.dosageValue} ${p.mix.dosageUnit}` : p.mix.binder) : (p.mix.binder || '—'),
-    binderOk: hasOb,
-    yield: (p.feed.ore || p.feed.chemFe) ? `${hasOb ? pick(82) : pick(70)}%` : '—',
-    basicity: hasFlux ? (0.9 + Math.random() * 0.5).toFixed(2) : '0.35',
-    temp,
-    moisture: p.filter.cakeMoisture ? `${p.filter.cakeMoisture}%` : '—',
-  }
-}
+let runToken = 0
 
 export const useSimStore = create(
   persist(
@@ -33,18 +17,21 @@ export const useSimStore = create(
       plant: '',
       capacity: '',
       params: initialParams(),
-      saved: {},          // stage id -> true once the person saves the card
+      saved: {},
       active: ids[0],
-      saveTick: 0,        // bumps on every save so the drawing can celebrate
+      saveTick: 0,
 
-      phase: 'inputs',    // 'inputs' -> 'running' -> 'results'
+      phase: 'inputs',
       runStep: -1,
-      panelMax: false,    // results phase: input panel maximised
-      stale: false,       // inputs edited after the last run
-      undo: null,         // snapshot taken by Reset so it can be undone
+      panelMax: false,
+      stale: false,
+      undo: null,
       summary: null,
       results: null,
+      runError: null,
+      live: { status: 'waiting', missing: [], midsReady: false, midsFill: null, midsWarnings: [], final: null, base: null, error: '' },
 
+      setLive: (patch) => set((s) => ({ live: { ...s.live, ...patch } })),
       setPlant: (plant) => set((s) => {
         const mode = plant ? (PLANT_TECH[plant] === 'straight_grate' ? 'furnace' : 'grate') : 'furnace'
         return { plant, stale: s.phase === 'results' || s.stale, params: { ...s.params, indu: { ...s.params.indu, mode } } }
@@ -59,7 +46,21 @@ export const useSimStore = create(
         params: { ...s.params, [group]: { ...s.params[group], ...patch } },
       })),
 
-      // Picking a stage after the run reopens the inputs over the output.
+      setMid: (field, value) => set((s) => ({
+        stale: s.phase === 'results' || s.stale,
+        runError: null,
+        params: { ...s.params, greenball: { ...s.params.greenball, [field]: value, manual: { ...s.params.greenball.manual, [field]: true } } },
+      })),
+      resetMid: (field) => set((s) => ({
+        stale: s.phase === 'results' || s.stale,
+        params: { ...s.params, greenball: { ...s.params.greenball, manual: { ...s.params.greenball.manual, [field]: false } } },
+      })),
+      applyMids: (vals) => set((s) => {
+        const g = { ...s.params.greenball }
+        for (const [field, v] of Object.entries(vals)) if (!g.manual[field]) g[field] = v
+        return { params: { ...s.params, greenball: g } }
+      }),
+
       goTo: (id) => set((s) => (s.phase === 'running' ? {} : { active: id })),
       saveStage: (id) => set((s) => ({ saved: { ...s.saved, [id]: true }, saveTick: s.saveTick + 1 })),
       step: (dir) => set((s) => {
@@ -69,18 +70,41 @@ export const useSimStore = create(
       togglePanel: () => set((s) => ({ panelMax: !s.panelMax })),
 
       runSimulation: () => {
-        if (get().phase === 'running') return
+        const cur = get()
+        if (cur.phase === 'running') return
+        const params = cur.params
+        const tech = modelKeyOf(params)
+        const inputs = buildInputs(params)
+        const missing = missingInputs(inputs)
+        if (missing.length) {
+          set({ runError: { kind: 'missing', missing }, active: STAGE_BY_ID[missing[0].stage] ? missing[0].stage : cur.active })
+          return
+        }
+        const g = params.greenball
+        const mids = {}
+        for (const [name, field] of Object.entries(MID_FIELD)) if (g.manual[field] && g[field] !== '') mids[name] = Number(g[field])
+
         const token = ++runToken
-        set({ phase: 'running', runStep: 0, panelMax: false, stale: false })
+        const started = Date.now()
+        const showMs = ids.length * STEP_MS + 500
+        set({ phase: 'running', runStep: 0, panelMax: false, stale: false, runError: null })
         ids.forEach((_, i) => setTimeout(() => runToken === token && set({ runStep: i }), i * STEP_MS))
-        setTimeout(() => {
+
+        api.predict(tech, inputs, mids).then((res) => {
+          setTimeout(() => {
+            if (runToken !== token) return
+            const fill = {}
+            for (const [name, field] of Object.entries(MID_FIELD)) fill[field] = res.mids[name].value.toFixed(MID_DECIMALS[name])
+            get().applyMids(fill)
+            set({ phase: 'results', runStep: -1, summary: null, results: buildResults(res, tech), runError: null })
+            emitTouch()
+          }, Math.max(0, showMs - (Date.now() - started)))
+        }).catch((err) => {
           if (runToken !== token) return
-          const p = get().params
-          set({ phase: 'results', runStep: -1, summary: summarise(p), results: makeResults(p) })
-        }, ids.length * STEP_MS + 500)
+          set({ phase: 'inputs', runStep: -1, runError: { kind: 'api', message: err.message } })
+        })
       },
 
-      // One click clears everything; the snapshot lets the toast offer Undo.
       reset: () => {
         runToken++
         const s = get()
@@ -90,18 +114,18 @@ export const useSimStore = create(
         }
         set({
           plant: '', capacity: '', params: initialParams(), saved: {}, active: ids[0],
-          phase: 'inputs', runStep: -1, panelMax: false, stale: false, summary: null, results: null, undo,
+          phase: 'inputs', runStep: -1, panelMax: false, stale: false, summary: null, results: null, runError: null, undo,
         })
       },
+      markStale: () => set((s) => (s.phase === 'results' ? { stale: true } : {})),
+      clearRunError: () => set({ runError: null }),
       undoReset: () => set((s) => (s.undo ? { ...s.undo, undo: null, runStep: -1, panelMax: false } : {})),
       clearUndo: () => set({ undo: null }),
     }),
     {
-      name: 'abhitech_sim_v4',
-      version: 4,
+      name: 'abhitech_sim_v5',
+      version: 5,
       migrate: (s) => ({ ...s, active: STAGE_BY_ID[s?.active] ? s.active : ids[0] }),
-      // Old saved data can have a different shape; fill every group/field from the defaults
-      // so the UI never reads from something undefined.
       merge: (persisted, current) => {
         const saved = persisted || {}
         const defaults = initialParams()
@@ -109,7 +133,7 @@ export const useSimStore = create(
         for (const g of Object.keys(defaults)) {
           params[g] = { ...defaults[g], ...((saved.params && saved.params[g]) || {}) }
         }
-        const resultsOk = saved.results && Array.isArray(saved.results.sizes) && Array.isArray(saved.results.kpis) && Array.isArray(saved.results.gauges)
+        const resultsOk = saved.results && Array.isArray(saved.results.kpis) && Array.isArray(saved.results.gauges) && Array.isArray(saved.results.mids)
         return {
           ...current,
           ...saved,
@@ -129,6 +153,5 @@ export const useSimStore = create(
   ),
 )
 
-/** saved: card saved · draft: has data but not saved yet · empty */
 export const stageStatus = (id, saved, params) =>
   saved[id] ? 'saved' : STAGE_BY_ID[id].isDone(params) ? 'draft' : 'empty'

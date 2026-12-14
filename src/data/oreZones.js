@@ -1,4 +1,3 @@
-/* Typical filter-cake chemistry per ore zone and mine location (min / max). */
 export const ORE_ZONES = {
   E: {
     label: 'East Zone',

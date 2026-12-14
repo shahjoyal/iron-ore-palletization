@@ -1,30 +1,51 @@
-/**
- * Dummy simulation output. Replace `makeResults` with the real model call later;
- * the Output card only depends on the shape returned here.
- */
-const jitter = (base, spread, lo, hi) => Math.min(hi, Math.max(lo, base + (Math.random() - 0.5) * spread))
 
-export function makeResults(params) {
-  const grate = params.indu.mode === 'grate'
+const META = {
+  ccs: { label: 'Cold crushing strength', unit: 'Kg/Pellet', decimals: 0 },
+  tumbler: { label: 'Tumbler index', unit: '%', decimals: 2 },
+  feOut: { label: 'Fe content', unit: '%', decimals: 2 },
+  abrasion: { label: 'Abrasion index', unit: '%', decimals: 2 },
+  cracked: { label: 'Cracked pellets', unit: '%', decimals: 2 },
+  porosity: { label: 'Porosity', unit: '%', decimals: 2 },
+  fines: { label: 'Fines (<5 mm)', unit: '%', decimals: 2 },
+  greenBallMoisture: { label: 'Green ball moisture', unit: '%', decimals: 2 },
+  gcs: { label: 'GCS', unit: 'Kg/Pellet', decimals: 2 },
+  dropNumber: { label: 'Drop number', unit: 'drops', decimals: 1 },
+}
 
-  const raw = [jitter(11, 3, 8, 14), jitter(38, 4, 33, 43), jitter(36, 4, 31, 41), jitter(15, 3, 11, 19)]
-  const total = raw.reduce((a, b) => a + b, 0)
-  const sizes = raw.map((v) => Math.round((v / total) * 1000) / 10)
-  sizes[3] = Math.round((100 - sizes[0] - sizes[1] - sizes[2]) * 10) / 10
-  const labels = ['8 – 10 mm', '10 – 12 mm', '12 – 14 mm', '14 – 16 mm']
+const fmt = (v, d) => Number(v).toFixed(d)
 
+function item(key, value, res, extra = {}) {
+  const m = META[key]
+  const st = res.stats[key]
+  const q = res.metrics[key]
   return {
-    sizes: sizes.map((value, i) => ({ label: labels[i], value })),
-    kpis: [
-      { key: 'fe', label: 'Fe content', value: jitter(60.1, 0.8, 59.3, 60.8), unit: '%', decimals: 1, target: 'Target 59 – 61 %' },
-      { key: 'ccs', label: 'Cold crushing strength', value: jitter(255, 30, 215, 290), unit: 'kg/pellet', decimals: 0, target: 'Minimum 180 kg/pellet' },
-      { key: 'tumbler', label: 'Tumbler index', value: grate ? jitter(94.5, 0.6, 94.1, 94.9) : jitter(93.6, 1.6, 92.6, 94.8), unit: '%', decimals: 1, target: grate ? 'Target 94 – 95 %' : 'Target 92 – 95 %' },
-    ],
-    gauges: [
-      { key: 'abrasion', label: 'Abrasion index', unit: '%', decimals: 1,
-        value: grate ? jitter(3, 0.6, 2.6, 3.4) : jitter(5.9, 1.2, 5.2, 6.8), min: 0, max: grate ? 5 : 9, from: grate ? 2.5 : 5, to: grate ? 3.5 : 7 },
-      { key: 'cracked', label: 'Cracked pellets', unit: '%', decimals: 1,
-        value: grate ? jitter(2.6, 1.4, 1.2, 4) : jitter(7.4, 2, 5.5, 9.2), min: 0, max: 15, from: 0, to: 10 },
-    ],
+    key, label: m.label, unit: m.unit, decimals: m.decimals, value,
+    typical: st ? [st.p10, st.p90] : null,
+    range: st ? [st.min, st.max] : null,
+    rmse: q?.rmse, r2: q?.r2, confidence: q?.confidence,
+    ...extra,
+  }
+}
+
+export function buildResults(res, tech) {
+  const o = res.outputs
+  const kpis = ['ccs', 'tumbler', 'feOut'].map((k) => {
+    const it = item(k, o[k], res)
+    return { ...it, target: it.typical ? `Typical ${fmt(it.typical[0], it.decimals)} – ${fmt(it.typical[1], it.decimals)}` : '' }
+  })
+  const gaugeKeys = ['abrasion', 'cracked', 'porosity', 'fines'].filter((k) => o[k] !== undefined && o[k] !== null)
+  const gauges = gaugeKeys.map((k) => {
+    const it = item(k, o[k], res)
+    const [lo, hi] = it.range || [0, 1]
+    const pad = (hi - lo) * 0.15 || 1
+    return { ...it, min: Math.max(0, Math.floor((Math.min(lo, it.value) - pad) * 10) / 10), max: Math.ceil((Math.max(hi, it.value) + pad) * 10) / 10,
+      from: it.typical ? it.typical[0] : lo, to: it.typical ? it.typical[1] : hi }
+  })
+  const mids = ['greenBallMoisture', 'gcs', 'dropNumber'].map((k) => item(k, res.mids[k].value, res, { source: res.mids[k].source }))
+  return {
+    tech, kpis, gauges, mids,
+    warnings: res.warnings || [],
+    lowConfidence: [...kpis, ...gauges].filter((x) => x.confidence === 'low').map((x) => x.label),
+    drivers: res.drivers || {},
   }
 }

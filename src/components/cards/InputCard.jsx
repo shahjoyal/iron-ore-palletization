@@ -14,12 +14,11 @@ const Check = () => (
 )
 
 export function InputCard({ stage, sizeToggle }) {
-  const { saved, saveStage, step, runSimulation, params } = useSimStore()
+  const { saved, saveStage, step, runSimulation, params, runError, clearRunError, goTo } = useSimStore()
   const [justSaved, setJustSaved] = useState(false)
   const pos = STAGES.findIndex((s) => s.id === stage.id)
   const last = pos === STAGES.length - 1
   const isSaved = !!saved[stage.id]
-  // A stage with a single input gets a roomier, centred layout
   const sparse = !!stage.sections && stage.sections(params).reduce((n, sec) => n + sec.fields.length, 0) <= 1
 
   const save = (then) => {
@@ -65,8 +64,32 @@ export function InputCard({ stage, sizeToggle }) {
           </div>
         </div>
       </div>
+      {runError && (
+        <div className="run-error" role="alert">
+          <div>
+            {runError.kind === 'missing' ? (
+              <>
+                <strong>Fill these in to run the model</strong>
+                <p>{runError.missing.map((m, i) => (
+                  <span key={m.key}>
+                    <button type="button" className="link-btn" onClick={() => goTo(m.stage)}>{m.label}</button>
+                    {i < runError.missing.length - 1 ? ', ' : ''}
+                  </span>
+                ))}</p>
+              </>
+            ) : (
+              <>
+                <strong>Could not run the model</strong>
+                <p>{runError.message}</p>
+              </>
+            )}
+          </div>
+          <button type="button" className="icon-btn" onClick={clearRunError} aria-label="Dismiss">
+            <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>
+          </button>
+        </div>
+      )}
       <div className="form-scroll" onInputCapture={emitTouch} onChangeCapture={emitTouch}>
-        {/* Keyed so each stage remounts and slides in. No exit animation: waiting on an exit could leave the form blank when returning to a stage. */}
         <motion.div key={stage.id} className={`form${sparse ? ' is-sparse' : ' is-dense'}`} initial={{ opacity: 0, x: 18 }} animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}>
           <StageForm stage={stage} />

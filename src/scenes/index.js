@@ -7,7 +7,6 @@ import { createBallScene } from './ball'
 import { createGreenballScene } from './greenball'
 import { createCoolScene } from './cool'
 
-/** stage id -> factory that paints onto a canvas. Induration is SVG, see induSvg.js */
 export const SCENES = {
   feed: createFeedScene,
   grind: createGrindScene,

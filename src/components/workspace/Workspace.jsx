@@ -6,7 +6,6 @@ import { RunCard } from './RunCard'
 import { useSimStore } from '../../store/useSimStore'
 import { enter } from './motion'
 
-// How long each view needs to finish its exit animation before the next one mounts.
 const EXIT_MS = { inputs: 800, running: 400, results: 700 }
 
 const RUN = {
@@ -15,17 +14,6 @@ const RUN = {
   exit: { opacity: 0, scale: 1.05, transition: { duration: 0.35 } },
 }
 
-/**
- * One area, three phases, shown one at a time:
- *   inputs   - process route | inputs | drawing + footage
- *   running  - loading card
- *   results  - compact route + inputs | output
- *
- * The hand-off is sequenced here rather than with AnimatePresence: the current
- * view animates out, and the next one mounts once that has finished. (Nested
- * AnimatePresence blocks inside the forms could otherwise stall an exit and
- * leave a blank screen.)
- */
 export function Workspace({ stage, mode }) {
   const phase = useSimStore((s) => s.phase)
   const [shown, setShown] = useState(phase)
