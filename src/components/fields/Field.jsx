@@ -44,7 +44,7 @@ function ValueInput({ value, empty, onChange, min, max, step, label }) {
       onFocus={(e) => e.target.select()} onPointerDown={(e) => e.stopPropagation()}
       onChange={(e) => {
         const t = e.target.value.replace(',', '.')
-        if (!/^\d*\.?\d*$/.test(t)) return
+        if (!(min < 0 ? /^-?\d*\.?\d*$/ : /^\d*\.?\d*$/).test(t)) return
         setDraft(t); commitTyped(t)
       }}
       onBlur={() => {
@@ -99,7 +99,7 @@ export function SelectControl({ id, value, onChange, options, placeholder = 'Sel
   return (
     <div className="select-wrap">
       <select id={id} className="input select" value={value} onChange={(e) => onChange(e.target.value)}>
-        <option value="">{placeholder}</option>
+        {placeholder !== null && <option value="">{placeholder}</option>}
         {options.map((o) => {
           const opt = typeof o === 'string' ? { value: o, label: o } : o
           return <option key={opt.value} value={opt.value}>{opt.label}</option>

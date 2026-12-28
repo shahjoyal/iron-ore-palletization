@@ -1,3 +1,4 @@
+import { machineParamsView } from './machineParams'
 
 export const modelKeyOf = (params) => `${params.indu.mode === 'grate' ? 'grate' : 'normal'}${params.ob?.on ? '_ob' : ''}`
 export const techOf = modelKeyOf
@@ -29,6 +30,10 @@ export function buildInputs(params) {
   inputs.mixMoisture = num(params.mix.mixMoisture)
   if (params.indu.mode === 'grate') inputs.tgCcs = num(params.indu.tgCcs)
   if (params.ob?.on) inputs.ob = num(params.ob.value)
+  for (const field of machineParamsView(params.indu.mode).fields) {
+    const v = num(params.machine?.[field.key])
+    if (v !== null) inputs[field.model] = v
+  }
   return inputs
 }
 

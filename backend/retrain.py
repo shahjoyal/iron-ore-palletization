@@ -64,6 +64,8 @@ _HEADERS = {
     "greenBallMoisture": "Green Ball Moisture %", "gcs": "GCS (Green Compressive Strength)", "dropNumber": "Drop Number",
     "tgCcs": "TG CCS", "ccs": "CCS (Cold Compressive Strength)", "tumbler": "Tumbler Index (TI)", "abrasion": "Abrasion Index (AI)",
     "feOut": "Fe % (Output)", "cracked": "Cracked Pellets %", "porosity": "Porosity", "fines": "Fines (<5mm) %", "ob": "OB_Consumption(GPT)",
+    "bedLevel": "Bed level", "drmTemp": "DRM Temp", "bttTemp": "Brought through Temp.", "fluePressure": "Exust flue pressure",
+    "mcTemp": "Multi cyclone Temp", "coolerTemp": "Cooler temp.", "hoodPressure": "Exust hood pressure", "recycle": "Recycle material",
 }
 
 

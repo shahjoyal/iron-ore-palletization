@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { STAGES, STAGE_BY_ID, initialParams } from '../data/stages'
-import { PLANT_TECH } from '../data/plants'
+import { PLANT_TECH, oreForPlant } from '../data/plants'
 import { buildResults } from '../data/results'
 import { buildInputs, missingInputs, techOf, modelKeyOf, MID_FIELD, MID_DECIMALS } from '../data/modelMap'
 import { api } from '../lib/api'
@@ -34,7 +34,7 @@ export const useSimStore = create(
       setLive: (patch) => set((s) => ({ live: { ...s.live, ...patch } })),
       setPlant: (plant) => set((s) => {
         const mode = plant ? (PLANT_TECH[plant] === 'straight_grate' ? 'furnace' : 'grate') : 'furnace'
-        return { plant, stale: s.phase === 'results' || s.stale, params: { ...s.params, indu: { ...s.params.indu, mode } } }
+        return { plant, stale: s.phase === 'results' || s.stale, params: { ...s.params, indu: { ...s.params.indu, mode }, feed: { ...s.params.feed, oreType: oreForPlant(plant) } } }
       }),
       setCapacity: (capacity) => set((s) => ({ capacity, stale: s.phase === 'results' || s.stale })),
       setParam: (group, key, value) => set((s) => ({

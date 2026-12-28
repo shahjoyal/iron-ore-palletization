@@ -365,9 +365,9 @@
 .mix-layout > .form-section:nth-child(4) { margin-top: 2px; }
 .mix-layout > .form-section:nth-child(2) .field-stack { gap: 5px; }
 
-.dash-right.is-cmp > .dash-out-mids { flex: 1 1 0; } .dash-right.is-cmp > .dash-out-final { flex: 1.5 1 0; }
+.dash-right.is-cmp > .dash-out-mids { flex: .72 1 0; } .dash-right.is-cmp > .dash-out-final { flex: 1.8 1 0; }
 .dash .mids-cmp { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; align-content: stretch; grid-auto-rows: 1fr; }
-.dash .final-cmp { gap: 10px; align-content: stretch; grid-template-rows: 1fr 1fr; height: 100%; }
+.dash .final-cmp { gap: 10px; align-content: stretch; grid-template-rows: minmax(min-content, 1fr) minmax(min-content, 1fr) auto; min-height: 100%; }
 .cmp-row3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .ctile { align-content: space-evenly; }
 .dash .card-mids:has(.mids-cmp) .card-body, .dash .card-final:has(.final-cmp) .out-scroll { flex: 1; }
@@ -392,3 +392,92 @@
 .dash .card-final:has(.final-cmp) { background: linear-gradient(160deg, rgba(10, 90, 80, .4), rgba(6, 40, 50, .5)); border-color: rgba(70, 220, 170, .5); }
 .dash .card-final .kpi-row-2 { margin-top: 10px; padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, 0.14); }
 .dash .card-final .kpi-row .kpi-sub { min-height: 14px; }
+
+/* four quality indices (incl. Recycle material) on one row */
+.dash .card-final .kpi-row.kpi-row-2 { grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); }
+
+.dash-slot[data-stage="machine"] .field-pellet input:not([type="range"]) { width: 7ch !important; }
+
+/* with/without OB view: four quality indices (incl. Recycle material) on one row */
+.final-cmp .cmp-row3:nth-child(2) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.final-cmp .cmp-row3:nth-child(2) .ctile { padding-left: 6px; padding-right: 6px; }
+.final-cmp .cmp-row3:nth-child(2) .ctile-num { font-size: 18px; }
+
+/* RDI and RI (no model yet) */
+.dash .card-final .kpi-row.kpi-row-pending { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.final-cmp .cmp-row3.cmp-pending { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+/* bentonite type */
+.bento-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 4px; }
+.bento-type { font-size: 12.5px; font-weight: 600; color: #eaf3ff; }
+.bento-change { padding: 5px 12px; border-radius: 999px; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; color: #f5b83d; background: rgba(245,184,61,.1); border: 1px solid rgba(245,184,61,.5); transition: background .2s, box-shadow .2s; }
+.bento-change:hover { background: rgba(245,184,61,.2); box-shadow: 0 0 14px rgba(245,184,61,.3); }
+.bento-modal { width: min(460px, 100%); }
+.bento-val { text-align: right; font-weight: 700; }
+.bento-val small { font-weight: 500; opacity: .65; }
+.bento-actions { margin-top: 6px; display: flex; justify-content: flex-end; gap: 10px; }
+.bento-btn { padding: 8px 16px; border-radius: 10px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; color: #eaf3ff; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.16); }
+.bento-btn.is-primary { color: #0a1530; background: linear-gradient(135deg, #f7c55a, #e9a423); border-color: transparent; }
+.bento-btn:disabled { opacity: .55; cursor: default; }
+.bento-overlay { animation: bento-fade .2s ease-out; }
+.bento-modal { animation: bento-rise .28s cubic-bezier(.22,1,.36,1); }
+.bento-table { animation: bento-rise .2s ease-out; }
+@keyframes bento-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes bento-rise { from { opacity: 0; transform: translateY(14px) scale(.98); } to { opacity: 1; transform: none; } }
+.bento-type, .bento-change { white-space: nowrap; }
+
+/* machine + disc cards: compact 2 x 2 layout, content starts at the top so nothing is cut */
+.dash-slot[data-stage='machine'] .form-scroll, .dash-slot[data-stage='disc'] .form-scroll { padding: 0 12px 8px; justify-content: flex-start; }
+.dash-slot[data-stage='machine'] .field-stack, .dash-slot[data-stage='disc'] .field-stack { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 8px; }
+.dash-left .dash-slot[data-stage='machine'] .field-pellet, .dash-left .dash-slot[data-stage='disc'] .field-pellet { padding: 5px 12px 3px; border-radius: 11px; }
+.dash-slot[data-stage='machine'] .field-label, .dash-slot[data-stage='disc'] .field-label { font-size: 12px; }
+.dash-slot[data-stage='machine'] .slider-value, .dash-slot[data-stage='disc'] .slider-value { font-size: 12.5px; }
+.dash-slot[data-stage='machine'] .slider-input, .dash-slot[data-stage='disc'] .slider-input { padding: 0 6px; border-radius: 7px; }
+.dash-slot[data-stage='machine'] .pellet-head, .dash-slot[data-stage='disc'] .pellet-head { margin-bottom: 0; }
+.dash-left .dash-slot[data-stage='machine'] .pellet-slider, .dash-left .dash-slot[data-stage='disc'] .pellet-slider { height: clamp(20px, 3vh, 26px); }
+.dash-left .dash-slot[data-stage='machine'] .pellet-range::-webkit-slider-thumb, .dash-left .dash-slot[data-stage='disc'] .pellet-range::-webkit-slider-thumb,
+.dash-left .dash-slot[data-stage='machine'] .pellet-range::-moz-range-thumb, .dash-left .dash-slot[data-stage='disc'] .pellet-range::-moz-range-thumb { height: clamp(20px, 3vh, 26px); }
+
+
+/* output tiles a little tighter so the RDI / RI row fits under the others */
+.final-cmp .ctile { padding: 8px 10px; gap: 6px; }
+.final-cmp .ctile-box { padding: 4px 6px 5px; gap: 3px; }
+
+/* PSD card: three sliders across; PSD, disc and machine cards share the compact look */
+.dash-slot[data-stage='psd'] .form-scroll { padding: 0 12px 8px; justify-content: flex-start; }
+.dash-slot[data-stage='psd'] .field-stack { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 8px; }
+.dash-left .dash-slot[data-stage='psd'] .field-pellet { padding: 5px 12px 3px; border-radius: 11px; }
+.dash-slot[data-stage='psd'] .field-label { font-size: 12px; }
+.dash-slot[data-stage='psd'] .slider-value { font-size: 12.5px; }
+.dash-slot[data-stage='psd'] .slider-input { padding: 0 6px; border-radius: 7px; }
+.dash-slot[data-stage='psd'] .pellet-head { margin-bottom: 0; }
+
+/* silica / alumina pop-up */
+.silica-notice { width: min(420px, 100%); }
+.silica-text { margin: 0; font-size: 14px; line-height: 1.5; color: #eaf3ff; }
+.silica-text b { color: #f5b83d; }
+.silica-now { display: flex; gap: 22px; padding: 10px 14px; border-radius: 12px; background: rgba(245,184,61,.08); border: 1px solid rgba(245,184,61,.35); font-size: 13px; color: #c9d8f5; }
+.silica-now b { color: #fff; margin-left: 4px; }
+
+/* iron ore feed: two rows of four, content starts at the top so nothing is cut */
+.dash-slot[data-stage='feed'] .form-scroll { padding: 0 12px 8px; justify-content: flex-start; }
+.dash-slot[data-stage='feed'] .field-stack { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 8px; }
+.dash-slot[data-stage='feed'] .field-stack > .field-pellet { grid-column: auto !important; }
+.dash-left .dash-slot[data-stage='feed'] .field-pellet { padding: 6px 10px 4px; border-radius: 11px; }
+.dash-slot[data-stage='feed'] .field-label { font-size: 12px; }
+.dash-slot[data-stage='feed'] .slider-value { font-size: 12.5px; }
+.dash-slot[data-stage='feed'] .slider-input { padding: 0 5px; border-radius: 7px; }
+.dash-slot[data-stage='feed'] .pellet-head { margin-bottom: 2px; }
+.dash-left .dash-slot[data-stage='feed'] .pellet-slider { height: clamp(20px, 3vh, 26px); }
+.dash-left .dash-slot[data-stage='feed'] .pellet-range::-webkit-slider-thumb, .dash-left .dash-slot[data-stage='feed'] .pellet-range::-moz-range-thumb { height: clamp(20px, 3vh, 26px); }
+.ore-type .select-wrap { margin-top: 6px; }
+.ore-type .select { width: 100%; padding: 6px 28px 6px 10px; font-size: 13px; }
+
+/* feed card: long labels wrap instead of pushing the slider out of its box */
+.dash-slot[data-stage='feed'] .field-pellet { min-width: 0; }
+.dash-slot[data-stage='feed'] .field-label { white-space: normal; line-height: 1.15; }
+.dash-slot[data-stage='feed'] .pellet-head { align-items: flex-start; gap: 4px; min-width: 0; }
+
+/* with / without OB tiles a bit tighter, in both output cards */
+.mids-cmp .ctile, .final-cmp .ctile { padding: 7px 10px; gap: 5px; }
+.mids-cmp .ctile-box { padding: 4px 6px 5px; gap: 3px; }

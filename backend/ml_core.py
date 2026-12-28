@@ -21,11 +21,13 @@ SEED = 42
 
 BASE_INPUTS = ["fe", "sio2", "al2o3", "coal", "blaine", "filterCakeMoisture", "bentoniteDosage", "flux"]
 MIDS = ["greenBallMoisture", "gcs", "dropNumber"]
-OUTPUTS = ["ccs", "tumbler", "abrasion", "feOut", "cracked", "porosity"]
+OUTPUTS = ["ccs", "tumbler", "abrasion", "feOut", "cracked", "porosity", "recycle"]
+FURNACE_INPUTS = ["bedLevel", "drmTemp", "bttTemp", "fluePressure"]
+KILN_INPUTS = ["bedLevel", "mcTemp", "coolerTemp", "hoodPressure"]
 
-_NORMAL = {"label": "Induration furnace", "inputs": BASE_INPUTS + ["mixMoisture"], "mids": MIDS, "outputs": OUTPUTS}
-_GRATE = {"label": "Grate kiln", "inputs": BASE_INPUTS + ["mixMoisture", "tgCcs"], "mids": MIDS,
-          "outputs": ["ccs", "tumbler", "abrasion", "feOut", "porosity", "fines"]}
+_NORMAL = {"label": "Induration furnace", "inputs": BASE_INPUTS + ["mixMoisture"] + FURNACE_INPUTS, "machine": FURNACE_INPUTS, "mids": MIDS, "outputs": OUTPUTS}
+_GRATE = {"label": "Grate kiln", "inputs": BASE_INPUTS + ["mixMoisture", "tgCcs"] + KILN_INPUTS, "machine": KILN_INPUTS, "mids": MIDS,
+          "outputs": ["ccs", "tumbler", "abrasion", "feOut", "porosity", "fines", "recycle"]}
 
 
 def _with_ob(base: dict) -> dict:
@@ -47,10 +49,16 @@ LABELS = {
     "greenBallMoisture": ("Green ball moisture", "%"), "gcs": ("GCS", "kg/pellet"), "dropNumber": ("Drop number", "drops"),
     "ccs": ("Cold crushing strength", "kg/pellet"), "tumbler": ("Tumbler index", "%"), "abrasion": ("Abrasion index", "%"),
     "feOut": ("Fe content (output)", "%"), "cracked": ("Cracked pellets", "%"), "porosity": ("Porosity", "%"),
-    "fines": ("Fines (<5 mm)", "%"),
+    "fines": ("Fines (<5 mm)", "%"), "recycle": ("Recycle material", ""),
+    "bedLevel": ("Bed level", ""), "drmTemp": ("DRM temp", "°C"), "bttTemp": ("Brought through temp", "°C"),
+    "fluePressure": ("Exhaust flue pressure", ""), "mcTemp": ("Multi cyclone temp", "°C"),
+    "coolerTemp": ("Cooler temp", "°C"), "hoodPressure": ("Exhaust hood pressure", ""),
 }
 
 _ALIASES = [
+    ("bedlevel", "bedLevel"), ("drmtemp", "drmTemp"), ("broughtthrough", "bttTemp"), ("exustflue", "fluePressure"),
+    ("exhaustflue", "fluePressure"), ("multicyclone", "mcTemp"), ("coolertemp", "coolerTemp"),
+    ("exusthood", "hoodPressure"), ("exhausthood", "hoodPressure"), ("recycle", "recycle"),
     ("feoutput", "feOut"), ("fe", "fe"), ("sio2", "sio2"), ("al2o3", "al2o3"), ("coal", "coal"), ("blaine", "blaine"),
     ("filtercake", "filterCakeMoisture"), ("bentonite", "bentoniteDosage"), ("flux", "flux"),
     ("obconsumption", "ob"), ("mixmaterial", "mixMoisture"), ("mixmoisture", "mixMoisture"), ("greenballmoisture", "greenBallMoisture"),
@@ -85,6 +93,11 @@ def targets_of(tech: str) -> list[str]:
 def required_keys(tech: str) -> list[str]:
     s = SCHEMAS[tech]
     return s["inputs"] + s["mids"] + s["outputs"]
+
+
+def base_inputs(sch: dict) -> list[str]:
+    """Inputs known before the furnace / kiln: the only ones green-ball models may use."""
+    return [k for k in sch["inputs"] if k not in sch.get("machine", [])]
 
 
 def read_table(source, filename: str | None = None) -> pd.DataFrame:
@@ -155,14 +168,27 @@ def train(df: pd.DataFrame, tech: str, source: str = "", cleaning: dict | None =
     ins, mids, outs = sch["inputs"], sch["mids"], sch["outputs"]
     if len(df) < 30:
         raise ValueError(f"Only {len(df)} usable rows: at least 30 are needed to train a model.")
+    empty = [k for k in sch.get("machine", []) if df[k].notna().sum() < 10]
+    for k in empty:
+        log(f"  [{tech}] {k}: only {int(df[k].notna().sum())} values, not used as an input yet (needs 10)")
+    ins = [k for k in ins if k not in empty]
+    sch = {**sch, "inputs": ins}
     X = df[ins].to_numpy(float)
+    XB = df[base_inputs(sch)].to_numpy(float)
     M = df[mids].to_numpy(float)
     XM = np.hstack([X, M])
     has = {k: ~np.isnan(df[k].to_numpy(float)) for k in mids + outs}
     mid_ok = np.all([has[k] for k in mids], axis=0)
     rows_ok = {k: (has[k] if k in mids else has[k] & mid_ok) for k in mids + outs}
-    for k, m in rows_ok.items():
-        if m.sum() < 30:
+    min_rows = {"recycle": 20}  # fewer rows have this output, so it has a lower minimum
+    skipped = [k for k in outs if k == "recycle" and rows_ok[k].sum() < min_rows[k]]
+    for k in skipped:
+        log(f"  [{tech}] {k}: only {int(rows_ok[k].sum())} rows, output not trained (needs {min_rows[k]})")
+    outs = [k for k in outs if k not in skipped]
+    sch = {**sch, "outputs": outs}
+    for k in mids + outs:
+        m = rows_ok[k]
+        if m.sum() < min_rows.get(k, 30):
             raise ValueError(f"Only {int(m.sum())} rows have {LABELS[k][0]} (and green-ball values): at least 30 are needed.")
     n_splits = 5 if len(df) >= 50 else 3
     kf = KFold(n_splits, shuffle=True, random_state=SEED)
@@ -170,7 +196,7 @@ def train(df: pd.DataFrame, tech: str, source: str = "", cleaning: dict | None =
     chosen, scores = {}, {}
     for k in mids + outs:
         m = rows_ok[k]
-        feats = (X if k in mids else XM)[m]
+        feats = (XB if k in mids else XM)[m]
         y = df[k].to_numpy(float)[m]
         res = {name: _cv_r2(est, feats, y, kf) for name, est in _candidates().items()}
         best = max(res, key=res.get)
@@ -182,7 +208,7 @@ def train(df: pd.DataFrame, tech: str, source: str = "", cleaning: dict | None =
         Mp = np.zeros((len(va), len(mids)))
         for j, k in enumerate(mids):
             t = tr[rows_ok[k][tr]]
-            Mp[:, j] = clone(_candidates()[chosen[k]]).fit(X[t], df[k].to_numpy(float)[t]).predict(X[va])
+            Mp[:, j] = clone(_candidates()[chosen[k]]).fit(XB[t], df[k].to_numpy(float)[t]).predict(XB[va])
             oof[k][va] = Mp[:, j]
         for k in outs:
             t = tr[rows_ok[k][tr]]
@@ -205,7 +231,7 @@ def train(df: pd.DataFrame, tech: str, source: str = "", cleaning: dict | None =
     models = {}
     for k in mids:
         m = rows_ok[k]
-        models[k] = clone(_candidates()[chosen[k]]).fit(X[m], df[k].to_numpy(float)[m])
+        models[k] = clone(_candidates()[chosen[k]]).fit(XB[m], df[k].to_numpy(float)[m])
     for k in outs:
         m = rows_ok[k]
         models[k] = clone(_candidates()[chosen[k]]).fit(XM[m], df[k].to_numpy(float)[m])
@@ -262,13 +288,14 @@ def load(path: str) -> dict:
     return bundle
 
 
-def _vector(bundle: dict, inputs: dict) -> np.ndarray:
-    ins = bundle["schema"]["inputs"]
-    missing = [LABELS[k][0] for k in ins if inputs.get(k) in (None, "")]
+def _vector(bundle: dict, inputs: dict, keys: list[str] | None = None) -> np.ndarray:
+    ins = keys or bundle["schema"]["inputs"]
+    optional = bundle["schema"].get("machine", [])
+    missing = [LABELS[k][0] for k in ins if k not in optional and inputs.get(k) in (None, "")]
     if missing:
         raise ValueError("Missing input(s): " + ", ".join(missing))
     try:
-        return np.array([[float(inputs[k]) for k in ins]])
+        return np.array([[np.nan if inputs.get(k) in (None, "") else float(inputs[k]) for k in ins]])
     except (TypeError, ValueError):
         raise ValueError("Every input must be a number.")
 
@@ -286,7 +313,7 @@ def range_warnings(bundle: dict, values: dict) -> list[dict]:
 
 
 def predict_mids(bundle: dict, inputs: dict) -> dict:
-    X = _vector(bundle, inputs)
+    X = _vector(bundle, inputs, base_inputs(bundle["schema"]))
     res = {k: float(bundle["models"][k].predict(X)[0]) for k in bundle["schema"]["mids"]}
     return {"mids": res, "warnings": range_warnings(bundle, inputs)}
 
@@ -294,13 +321,14 @@ def predict_mids(bundle: dict, inputs: dict) -> dict:
 def predict(bundle: dict, inputs: dict, mids: dict | None = None) -> dict:
     sch = bundle["schema"]
     X = _vector(bundle, inputs)
+    XB = _vector(bundle, inputs, base_inputs(sch))
     mids = mids or {}
     mid_vals, mid_src = {}, {}
     for k in sch["mids"]:
         if mids.get(k) not in (None, ""):
             mid_vals[k], mid_src[k] = float(mids[k]), "manual"
         else:
-            mid_vals[k], mid_src[k] = float(bundle["models"][k].predict(X)[0]), "model"
+            mid_vals[k], mid_src[k] = float(bundle["models"][k].predict(XB)[0]), "model"
     XM = np.hstack([X, np.array([[mid_vals[k] for k in sch["mids"]]])])
     outs = {k: float(bundle["models"][k].predict(XM)[0]) for k in sch["outputs"]}
     return {
@@ -313,7 +341,8 @@ def predict(bundle: dict, inputs: dict, mids: dict | None = None) -> dict:
 def evaluate(bundle: dict, df: pd.DataFrame, max_rows: int = 300) -> dict:
     sch = bundle["schema"]
     X = df[sch["inputs"]].to_numpy(float)
-    Mp = np.column_stack([bundle["models"][k].predict(X) for k in sch["mids"]])
+    XB = df[base_inputs(sch)].to_numpy(float)
+    Mp = np.column_stack([bundle["models"][k].predict(XB) for k in sch["mids"]])
     XM = np.hstack([X, Mp])
     pred = {k: Mp[:, i] for i, k in enumerate(sch["mids"])}
     for k in sch["outputs"]:

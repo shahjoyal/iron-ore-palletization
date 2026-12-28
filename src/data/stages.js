@@ -1,3 +1,6 @@
+import { initialMachineParams } from './machineParams'
+import { initialDiscParams } from './discParams'
+import { initialPsdParams } from './psdParams'
 
 const num = (group, key, id, label, min, max, step, unit = '', extra = {}) => ({
   type: 'number', group, key, id, label, min, max, step, unit, ...extra,
@@ -18,6 +21,7 @@ export const STAGES = [
         num('grind', 'blain', 'm-blain', 'Blaine number', 1000, 3500, 10, 'cm²/g', {
           hero: true,
         }),
+        num('grind', 'loi', 'm-loi', 'LOI', 0, 12, 0.1, '%'),
       ] },
     ],
   },
@@ -62,10 +66,14 @@ export function stageView(stage, params) {
 }
 
 export const initialParams = () => ({
+  machine: initialMachineParams(),
+  disc: initialDiscParams(),
   feed: { ore: '', orePercent: '', feedRate: '', fluxes: [], fuels: [], zone: '', location: '', loi: '', coalPct: '',
     chemMoisture: '', chemFe: '', chemSio2: '', chemAl2o3: '', chemBlain: '', chemMic45: '',
-    chemBentonite: '', chemOb1205: '', chemCcs: '', chemTi: '', chemAi: '' },
-  grind: { rawFeedMoisture: '', blain: '', millSpeed: '', retentionTime: '' },
+    chemBentonite: '', chemOb1205: '', chemCcs: '', chemTi: '', chemAi: '',
+    oreType: 'Hematite', caco3: '', ldSlag: '', millScale: '' },
+  grind: { rawFeedMoisture: '', blain: '', millSpeed: '', retentionTime: '', loi: '' },
+  psd: initialPsdParams(),
   thickner: { underflowDensity: '', vacuumPressure: '' },
   filter: { cakeMoisture: '', vacuumPressure: '' },
   ob: { on: false, value: '' },

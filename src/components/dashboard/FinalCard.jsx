@@ -18,6 +18,18 @@ function Accuracy({ x }) {
   )
 }
 
+// RDI and RI have no model yet: these are sample values for the screen only.
+const SAMPLE = [{ key: 'rdi', label: 'RDI', unit: '%', decimals: 1, without: 91.2, withOb: 91.6 }, { key: 'ri', label: 'RI', unit: '%', decimals: 1, without: 68.4, withOb: 68.9 }]
+
+function SampleKpi({ k, i }) {
+  return (
+    <motion.div className="kpi" title="Sample value, not from the model" {...rise(i + 7)}>
+      <span className="kpi-label">{k.label}</span>
+      <div className="kpi-value mono">{k.without.toFixed(k.decimals)}<small>{k.unit}</small></div>
+    </motion.div>
+  )
+}
+
 function Kpi({ k, i }) {
   return (
     <motion.div className="kpi" {...rise(i)}>
@@ -77,11 +89,13 @@ export function FinalCard() {
           <div className="final-grid final-cmp">
             <div className="cmp-row3">{results.kpis.map((k, i) => { const b = findItem(base, k.key); return b ? <CompareTile key={k.key} i={i} label={k.label} unit={k.unit} decimals={k.decimals} value={k.value} baseValue={b.value} /> : null })}</div>
             <div className="cmp-row3">{results.gauges.map((k, i) => { const b = findItem(base, k.key); return b ? <CompareTile key={k.key} i={i + 3} label={k.label} unit={k.unit} decimals={k.decimals} value={k.value} baseValue={b.value} /> : null })}</div>
+            <div className="cmp-row3 cmp-pending">{SAMPLE.map((k, i) => <CompareTile key={k.key} i={i + 7} label={k.label} unit={k.unit} decimals={k.decimals} value={k.withOb} baseValue={k.without} />)}</div>
           </div>
         ) : (
         <div className="final-grid">
           <div className="kpi-row">{results.kpis.map((k, i) => <Kpi key={k.key} k={k} i={i} />)}</div>
           <div className="kpi-row kpi-row-2">{results.gauges.map((g, i) => <GaugeKpi key={g.key} g={g} i={i} />)}</div>
+          <div className="kpi-row kpi-row-pending">{SAMPLE.map((k, i) => <SampleKpi key={k.key} k={k} i={i} />)}</div>
         </div>
         )}
         {results.warnings.length > 0 && (

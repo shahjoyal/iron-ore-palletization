@@ -3,6 +3,10 @@ import { Fragment, useEffect, useRef, useState } from 'react'
 import { StageCard, ORDER } from './StageCard'
 import { GreenBallCard } from './GreenBallCard'
 import { FinalCard } from './FinalCard'
+import { MachineCard } from './MachineCard'
+import { DiscCard } from './DiscCard'
+import { PsdCard } from './PsdCard'
+import { SilicaNotice } from './SilicaNotice'
 // import { VideoCard } from '../cards/VideoCard'
 // import { STAGE_BY_ID, stageView } from '../../data/stages'
 import { useSimStore } from '../../store/useSimStore'
@@ -54,7 +58,7 @@ export function Dashboard() {
     clearTimeout(timers.current.enter); clearTimeout(timers.current.leave)
     timers.current.leave = setTimeout(() => setHover((h) => (h === id ? null : h)), 260)
   }
-  const expandedId = hover || (ORDER.includes(active) ? active : 'feed')
+  const expandedId = hover || ([...ORDER, 'psd', 'disc', 'machine'].includes(active) ? active : 'feed')
   // const focusStage = stageView(STAGE_BY_ID[expandedId] || STAGE_BY_ID.feed, params)
   const card = (id) => <StageCard id={id} open={id === expandedId} onEnter={onEnter} onLeave={onLeave} />
   const cmp = !!(params.ob.on && live.base && live.final)
@@ -62,9 +66,16 @@ export function Dashboard() {
 
   return (
     <main className="workspace">
+      <SilicaNotice />
       <div className="dash dash-v">
         <div className="dash-left">
           {ORDER.map((id) => <Fragment key={id}>{card(id)}</Fragment>)}
+          <PsdCard open={expandedId === 'psd'} active={active === 'psd'} pos={ORDER.length + 1} onEnter={onEnter} onLeave={onLeave}
+            onFocus={() => { if (active !== 'psd') useSimStore.getState().goTo('psd') }} />
+          <DiscCard open={expandedId === 'disc'} active={active === 'disc'} pos={ORDER.length + 2} onEnter={onEnter} onLeave={onLeave}
+            onFocus={() => { if (active !== 'disc') useSimStore.getState().goTo('disc') }} />
+          <MachineCard open={expandedId === 'machine'} active={active === 'machine'} pos={ORDER.length + 3} onEnter={onEnter} onLeave={onLeave}
+            onFocus={() => { if (active !== 'machine') useSimStore.getState().goTo('machine') }} />
         </div>
 
         <div className="dash-right is-cmp">

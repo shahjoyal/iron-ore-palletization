@@ -6,6 +6,8 @@ import { api } from '../../lib/api'
 import { Section } from '../fields/Section'
 import { InlineSlider, NumberField } from '../fields/Field'
 import { FLUXES } from '../../data/modelMap'
+import { BentoniteModal } from '../dashboard/BentoniteModal'
+import { BENTONITE_TYPES, bentoniteOf } from '../../data/bentonite'
 
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v))
 
@@ -59,9 +61,15 @@ function ObBlock() {
 export function MixForm() {
   const mix = useSimStore((s) => s.params.mix)
   const setParam = useSimStore((s) => s.setParam)
+  const [bentoOpen, setBentoOpen] = useState(false)
   return (
     <div className="mix-layout">
       <Section title="Bentonite">
+        <div className="bento-row">
+          <span className="bento-type">{BENTONITE_TYPES[bentoniteOf(mix.bentoniteType)].label}</span>
+          <button type="button" id="m-bento-type" className="bento-change" aria-haspopup="dialog" onClick={() => setBentoOpen(true)}>Change type</button>
+        </div>
+        <BentoniteModal open={bentoOpen} selected={mix.bentoniteType} onSelect={(v) => setParam('mix', 'bentoniteType', v)} onClose={() => setBentoOpen(false)} />
         <InlineSlider id="m-bento-dose" label="Bentonite dosage" min={0} max={20} step={0.1} unit="Kg/T"
           value={mix.bentoniteDosageValue} onChange={(v) => setParam('mix', 'bentoniteDosageValue', v)} />
       </Section>

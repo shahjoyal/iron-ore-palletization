@@ -7,6 +7,7 @@ const META = {
   cracked: { label: 'Cracked pellets', unit: '%', decimals: 2 },
   porosity: { label: 'Porosity', unit: '%', decimals: 2 },
   fines: { label: 'Fines (<5 mm)', unit: '%', decimals: 2 },
+  recycle: { label: 'Recycle material', unit: '', decimals: 1 },
   greenBallMoisture: { label: 'Green ball moisture', unit: '%', decimals: 2 },
   gcs: { label: 'GCS', unit: 'Kg/Pellet', decimals: 2 },
   dropNumber: { label: 'Drop number', unit: 'drops', decimals: 1 },
@@ -33,7 +34,7 @@ export function buildResults(res, tech) {
     const it = item(k, o[k], res)
     return { ...it, target: it.typical ? `Typical ${fmt(it.typical[0], it.decimals)} – ${fmt(it.typical[1], it.decimals)}` : '' }
   })
-  const gaugeKeys = ['abrasion', 'cracked', 'porosity', 'fines'].filter((k) => o[k] !== undefined && o[k] !== null)
+  const gaugeKeys = ['abrasion', 'cracked', 'porosity', 'fines', 'recycle'].filter((k) => o[k] !== undefined && o[k] !== null)
   const gauges = gaugeKeys.map((k) => {
     const it = item(k, o[k], res)
     const [lo, hi] = it.range || [0, 1]

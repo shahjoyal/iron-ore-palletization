@@ -18,7 +18,12 @@ export const PLANT_TECH = {
   "Prakash Spong - Chitradurga": "traveling_grate_kiln",
   "BMM Ispat - Hospet": "traveling_grate_kiln",
   "Lloyds Metalics Energy Ltd. - Konsari": "straight_grate",
-  "Shree Bajrang Power & Ispat Ltd. - Tilda": "straight_grate"
+  "Shree Bajrang Power & Ispat Ltd. - Tilda": "straight_grate",
+  "Russia": "straight_grate"
 };
+
+// Ore type that is selected automatically with the plant (Hematite unless listed here)
+export const PLANT_ORE = { "Russia": "Magnetite" }
+export const oreForPlant = (plant) => PLANT_ORE[plant] || "Hematite"
 
 export const PLANTS = Object.keys(PLANT_TECH)

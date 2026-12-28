@@ -123,7 +123,8 @@ def test():
         raise ValueError("Upload a file to test the model on.")
     df = ml.to_model_frame(raw, tech)
     n0 = len(df)
-    df = df.dropna().reset_index(drop=True)
+    sch = ml.SCHEMAS[tech]
+    df = df.dropna(subset=ml.base_inputs(sch) + sch["mids"]).reset_index(drop=True)
     if len(df) < 2:
         raise ValueError("The file needs at least 2 complete rows.")
     res = ml.evaluate(bundle(tech), df)
