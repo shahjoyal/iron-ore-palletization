@@ -124,8 +124,17 @@ export const useSimStore = create(
     }),
     {
       name: 'abhitech_sim_v5',
-      version: 5,
-      migrate: (s) => ({ ...s, active: STAGE_BY_ID[s?.active] ? s.active : ids[0] }),
+      version: 6,
+      migrate: (s) => {
+        const next = { ...s, active: STAGE_BY_ID[s?.active] ? s.active : ids[0] }
+        if (next.params?.lab) {
+          const lab = { ...next.params.lab }
+          if (lab.ri === '9.0' || lab.ri === 9) lab.ri = '65.0'
+          if (lab.riOb === '8.5' || lab.riOb === 8.5) lab.riOb = '65.0'
+          next.params = { ...next.params, lab }
+        }
+        return next
+      },
       merge: (persisted, current) => {
         const saved = persisted || {}
         const defaults = initialParams()

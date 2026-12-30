@@ -3,6 +3,7 @@ import { PLANTS } from '../../data/plants'
 import { ModelPanel } from './ModelPanel'
 import { InlineSlider, SelectControl } from '../fields/Field'
 import { useSimStore } from '../../store/useSimStore'
+import { LangMenu } from './LangMenu'
 
 function signOut() {
   try { sessionStorage.removeItem('abhitech_auth') } catch (e) { }
@@ -39,7 +40,11 @@ function TgCcsDropdown() {
   )
 }
 
+const ORE_TYPES = ['Hematite', 'Magnetite']
+
 export function Header() {
+  const oreType = useSimStore((s) => s.params.feed.oreType)
+  const setParam = useSimStore((s) => s.setParam)
   const { plant, capacity, setPlant, setCapacity, reset } = useSimStore()
   const mode = useSimStore((s) => s.params.indu.mode)
   const patchGroup = useSimStore((s) => s.patchGroup)
@@ -59,6 +64,10 @@ export function Header() {
           <span>Plant</span>
           <SelectControl id="plantName" value={plant} options={PLANTS} placeholder="Select plant" onChange={setPlant} />
         </label>
+        <label className="topbar-field is-ore">
+          <span>Ore type</span>
+          <SelectControl id="m-ore-type" value={oreType} options={ORE_TYPES} placeholder={null} onChange={(v) => setParam('feed', 'oreType', v)} />
+        </label>
         <label className="topbar-field">
           <span>Machine</span>
           <SelectControl id="machineType" value={mode} options={MACHINES} placeholder="Select machine" onChange={(v) => patchGroup('indu', { mode: v || 'furnace' })} />
@@ -72,6 +81,7 @@ export function Header() {
         <button type="button" className="nav-btn" onClick={reset}>Reset</button>
         <button type="button" className="nav-btn" onClick={() => setModelsOpen(true)}>Models</button>
         <button type="button" className="nav-btn is-signout" onClick={signOut}>Sign out</button>
+        <LangMenu />
       </nav>
     </header>
     <ModelPanel open={modelsOpen} onClose={() => setModelsOpen(false)} />

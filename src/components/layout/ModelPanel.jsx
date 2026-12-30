@@ -6,7 +6,7 @@ import { useSimStore } from '../../store/useSimStore'
 
 const TECHS = [{ value: 'normal', label: 'Furnace' }, { value: 'normal_ob', label: 'Furnace + OB' }, { value: 'grate', label: 'Grate kiln' }, { value: 'grate_ob', label: 'Kiln + OB' }]
 
-const fmtDate = (iso) => (iso ? new Date(iso).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : '—')
+const fmtDate = (iso) => (iso ? new Date(iso).toLocaleString(document.documentElement.lang === 'ru' ? 'ru-RU' : undefined, { dateStyle: 'medium', timeStyle: 'short' }) : '—')
 const r2Class = (r) => (r === null || r === undefined ? '' : r >= 0.85 ? 'ok' : r >= 0.4 ? 'mid' : 'check')
 
 function Table({ rows, labels }) {

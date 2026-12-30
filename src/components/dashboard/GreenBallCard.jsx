@@ -44,7 +44,7 @@ export function GreenBallCard() {
             const b = findItem(live.base, f.name)
             const v = g[f.field]
             if (!b || v === '') return null
-            return <CompareTile key={f.name} i={i} label={f.label} unit={f.unit} decimals={f.decimals} value={Number(v)} baseValue={b.value} />
+            return <CompareTile key={f.name} itemKey={f.name} i={i} label={f.label} unit={f.unit} decimals={f.decimals} value={Number(v)} baseValue={b.value} />
           })}
         </div>
       ) : (

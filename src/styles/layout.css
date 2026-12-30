@@ -253,3 +253,32 @@
 .dash-slot[data-stage='mix'] .form > .form-section:nth-child(3) { grid-column: 1; grid-row: 2; }
 .dash .row-card { grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 8px 10px; }
 .dash-input .form.is-sparse { justify-items: stretch; } .dash-input .form.is-sparse .form-section, .dash-input .form.is-sparse .field-stack { width: 100%; }
+
+/* Language menu */
+.lang-menu { position: relative; display: flex; align-items: center; }
+.lang-btn { display: grid; place-items: center; padding: 7px 9px; border-radius: 8px; color: var(--ink-soft); }
+.lang-btn:hover, .lang-btn[aria-expanded="true"] { background: rgba(255, 255, 255, 0.07); color: var(--ink); }
+/* padding-top bridges the gap so the menu stays open while the pointer moves down */
+.lang-pop { position: absolute; top: 100%; right: 0; z-index: 60; padding-top: 6px; min-width: 140px; }
+.lang-pop button { display: block; width: 100%; text-align: left; font: inherit; font-size: 13px; padding: 9px 12px; background: #1c1f24; color: var(--ink-soft); }
+.lang-pop button:first-child { border-radius: 8px 8px 0 0; }
+.lang-pop button:last-child { border-radius: 0 0 8px 8px; }
+.lang-pop button:hover, .lang-pop button[aria-pressed="true"] { background: #2a2e35; color: var(--ink); }
+
+/* Four navbar fields, and Russian labels run longer */
+.topbar-fields { flex-wrap: wrap; justify-content: flex-end; min-width: 0; }
+.topbar-field .select-wrap { width: 210px; }
+.topbar-field.is-ore .select-wrap { width: 130px; }
+@media (min-width: 981px) {
+  html[lang="ru"] .topbar-fields { flex-wrap: nowrap; gap: 10px; }
+  html[lang="ru"] .topbar-field { gap: 6px; min-width: 0; }
+  html[lang="ru"] .topbar-field .select-wrap { width: 170px; }
+  html[lang="ru"] .topbar-field.is-ore .select-wrap { width: 120px; }
+}
+@media (min-width: 981px) {
+  html[lang="ru"] .topbar-field > span { white-space: nowrap; }
+  html[lang="ru"] .topbar-field .select-wrap { width: 150px; }
+  html[lang="ru"] .topbar-field.is-ore .select-wrap { width: 112px; }
+  html[lang="ru"] .topbar-field:has(#machineType) .select-wrap { width: 180px; }
+  html[lang="ru"] .topbar .brand-text small { max-width: 110px; }
+}

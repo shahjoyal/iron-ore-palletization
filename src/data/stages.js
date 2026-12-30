@@ -77,6 +77,7 @@ export const initialParams = () => ({
   thickner: { underflowDensity: '', vacuumPressure: '' },
   filter: { cakeMoisture: '', vacuumPressure: '' },
   ob: { on: false, value: '' },
+  lab: { rdi: '9.0', rdiOb: '8.5', ri: '65.0', riOb: '65.0' },
   mix: { binder: '', bentonite: '', bentoniteType: '', bentoniteDosageValue: '', bentoniteDosageUnit: '%',
     dosageValue: '', dosageUnit: 'GPT', fluxes: [], fluxLimestone: '0', fluxDolomite: '0', fluxPyroxenite: '0', mixMoisture: '', waterAddition: '' },
   ball: { angle: '', motorRpm: '', discRpm: '', greenBallMoisture: '', waterSprayRate: '' },

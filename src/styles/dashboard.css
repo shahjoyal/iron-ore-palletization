@@ -385,8 +385,8 @@
 .tick { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 5px 10px; border-radius: 10px; font-size: clamp(11px, .9vw, 13px); font-weight: 700; border: 1px solid; }
 .tick b { font-weight: 700; } .tick em { font-style: normal; opacity: .9; }
 .tick-arrow { font-style: normal; font-size: .85em; }
-.tick-up { color: #3ee8a0; background: rgba(40, 190, 120, .2); border-color: rgba(70, 230, 150, .55); }
-.tick-down { color: #ff6b7a; background: rgba(230, 60, 80, .2); border-color: rgba(255, 100, 115, .55); }
+.tick-good { color: #3ee8a0; background: rgba(40, 190, 120, .2); border-color: rgba(70, 230, 150, .55); }
+.tick-bad { color: #ff6b7a; background: rgba(230, 60, 80, .2); border-color: rgba(255, 100, 115, .55); }
 .tick-flat { color: #b7c3dc; background: rgba(255, 255, 255, .07); border-color: rgba(255, 255, 255, .2); }
 .dash .card-mids:has(.mids-cmp) { background: linear-gradient(160deg, rgba(14, 50, 130, .45), rgba(8, 22, 66, .5)); border-color: rgba(80, 150, 255, .55); }
 .dash .card-final:has(.final-cmp) { background: linear-gradient(160deg, rgba(10, 90, 80, .4), rgba(6, 40, 50, .5)); border-color: rgba(70, 220, 170, .5); }
@@ -481,3 +481,8 @@
 /* with / without OB tiles a bit tighter, in both output cards */
 .mids-cmp .ctile, .final-cmp .ctile { padding: 7px 10px; gap: 5px; }
 .mids-cmp .ctile-box { padding: 4px 6px 5px; gap: 3px; }
+
+/* hand-typed RDI / RI, and values outside their limit */
+.dash .manual-input { width: 5ch; padding: 0 4px; text-align: center; font: inherit; color: inherit; background: rgba(255,255,255,.07); border: 1px dashed rgba(255,255,255,.35); border-radius: 8px; }
+.dash .manual-input:focus { outline: none; border-color: #ffc94d; }
+.dash .card-final .kpi.is-out .kpi-value { color: #ff6b7a; text-shadow: none; }

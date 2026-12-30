@@ -1,7 +1,8 @@
 import { motion } from 'framer-motion'
 import { Card } from '../cards/Card'
 import { LiveNumber } from './LiveNumber'
-import { CompareTile, findItem } from './CompareTile'
+import { CompareTile, ManualInput, findItem } from './CompareTile'
+import { outOfLimit } from '../../data/colorRules'
 import { useSimStore } from '../../store/useSimStore'
 
 const ease = [0.22, 1, 0.36, 1]
@@ -18,14 +19,20 @@ function Accuracy({ x }) {
   )
 }
 
-// RDI and RI have no model yet: these are sample values for the screen only.
-const SAMPLE = [{ key: 'rdi', label: 'RDI', unit: '%', decimals: 1, without: 91.2, withOb: 91.6 }, { key: 'ri', label: 'RI', unit: '%', decimals: 1, without: 68.4, withOb: 68.9 }]
+// RDI and RI have no model: they are typed in by hand (without OB and with OB).
+const MANUAL = [
+  { key: 'rdi', label: 'RDI', unit: '%', decimals: 1 },
+  { key: 'ri', label: 'RI', unit: '%', decimals: 1, min: 60, max: 75 },
+]
 
-function SampleKpi({ k, i }) {
+function ManualKpi({ k, i }) {
+  const value = useSimStore((s) => s.params.lab[k.key])
+  const setParam = useSimStore((s) => s.setParam)
   return (
-    <motion.div className="kpi" title="Sample value, not from the model" {...rise(i + 7)}>
+    <motion.div className="kpi" {...rise(i + 7)}>
       <span className="kpi-label">{k.label}</span>
-      <div className="kpi-value mono">{k.without.toFixed(k.decimals)}<small>{k.unit}</small></div>
+      <div className="kpi-value mono"><ManualInput value={value} onChange={(v) => setParam('lab', k.key, v)} label={k.label} min={k.min} max={k.max} /><small>{k.unit}</small></div>
+      <div className="kpi-sub"><span className="kpi-target">Entered by hand</span></div>
     </motion.div>
   )
 }
@@ -41,8 +48,9 @@ function Kpi({ k, i }) {
 }
 
 function GaugeKpi({ g, i }) {
+  const out = outOfLimit(g.key, g.value, g.decimals)
   return (
-    <motion.div className="kpi" {...rise(i + 3)}>
+    <motion.div className={`kpi${out ? ' is-out' : ''}`} {...rise(i + 3)}>
       <span className="kpi-label">{g.label}</span>
       <div className="kpi-value mono"><LiveNumber value={g.value} decimals={g.decimals} /><small>{g.unit}</small></div>
       <div className="kpi-sub"><Accuracy x={g} /></div>
@@ -80,6 +88,8 @@ export function FinalCard() {
   const live = useSimStore((s) => s.live)
   const results = live.final
   const updating = live.status === 'loading'
+  const lab = useSimStore((s) => s.params.lab)
+  const setParam = useSimStore((s) => s.setParam)
   const base = useSimStore((s) => (s.params.ob.on ? s.live.base : null))
   return (
     <Card className={`card-output card-final${updating ? ' is-updating' : ''}`} title="Finished Pellets"
@@ -87,15 +97,16 @@ export function FinalCard() {
       <div className="out-scroll">
         {base ? (
           <div className="final-grid final-cmp">
-            <div className="cmp-row3">{results.kpis.map((k, i) => { const b = findItem(base, k.key); return b ? <CompareTile key={k.key} i={i} label={k.label} unit={k.unit} decimals={k.decimals} value={k.value} baseValue={b.value} /> : null })}</div>
-            <div className="cmp-row3">{results.gauges.map((k, i) => { const b = findItem(base, k.key); return b ? <CompareTile key={k.key} i={i + 3} label={k.label} unit={k.unit} decimals={k.decimals} value={k.value} baseValue={b.value} /> : null })}</div>
-            <div className="cmp-row3 cmp-pending">{SAMPLE.map((k, i) => <CompareTile key={k.key} i={i + 7} label={k.label} unit={k.unit} decimals={k.decimals} value={k.withOb} baseValue={k.without} />)}</div>
+            <div className="cmp-row3">{results.kpis.map((k, i) => { const b = findItem(base, k.key); return b ? <CompareTile key={k.key} itemKey={k.key} i={i} label={k.label} unit={k.unit} decimals={k.decimals} value={k.value} baseValue={b.value} /> : null })}</div>
+            <div className="cmp-row3">{results.gauges.map((k, i) => { const b = findItem(base, k.key); return b ? <CompareTile key={k.key} itemKey={k.key} i={i + 3} label={k.label} unit={k.unit} decimals={k.decimals} value={k.value} baseValue={b.value} /> : null })}</div>
+            <div className="cmp-row3 cmp-pending">{MANUAL.map((k, i) => <CompareTile key={k.key} itemKey={k.key} i={i + 7} label={k.label} unit={k.unit} decimals={k.decimals}
+              value={lab[`${k.key}Ob`]} baseValue={lab[k.key]} onValue={(v) => setParam('lab', `${k.key}Ob`, v)} onBase={(v) => setParam('lab', k.key, v)} min={k.min} max={k.max} />)}</div>
           </div>
         ) : (
         <div className="final-grid">
           <div className="kpi-row">{results.kpis.map((k, i) => <Kpi key={k.key} k={k} i={i} />)}</div>
           <div className="kpi-row kpi-row-2">{results.gauges.map((g, i) => <GaugeKpi key={g.key} g={g} i={i} />)}</div>
-          <div className="kpi-row kpi-row-pending">{SAMPLE.map((k, i) => <SampleKpi key={k.key} k={k} i={i} />)}</div>
+          <div className="kpi-row kpi-row-pending">{MANUAL.map((k, i) => <ManualKpi key={k.key} k={k} i={i} />)}</div>
         </div>
         )}
         {results.warnings.length > 0 && (
